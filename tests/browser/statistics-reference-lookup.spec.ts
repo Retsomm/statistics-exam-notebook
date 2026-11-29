@@ -59,7 +59,7 @@ for(const width of [390,1440])test(`Chi-square critical values are available bef
  await expect(page.getByRole('dialog')).toContainText('7.8147');
 });
 
-test('Practice shows the appropriate table only on questions with a reference',async({page})=>{
+test('Practice shows the appropriate table and includes a general lookup for other statistics questions',async({page})=>{
  await openQuestion(page,'某品牌家電用品');
  await page.getByRole('button',{name:'查表：標準常態累加機率表'}).click();
  const dialog=page.getByRole('dialog',{name:'標準常態累加機率表'});
@@ -73,5 +73,30 @@ test('Practice shows the appropriate table only on questions with a reference',a
  await expect(page.getByRole('button',{name:'查表：卡方分配臨界值表'})).toBeVisible();
 
  await openQuestion(page,'某公司員工的能力測驗成績');
- await expect(page.getByRole('button',{name:/查表：/})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'查表：分配表'})).toBeVisible();
+});
+
+for(const width of [390,1440])test(`113 statistics provides all four appendices before submission at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:820});
+ await openQuestion(page,'欲比較三種生產法','113');
+ const trigger=page.getByRole('button',{name:'查表：F 分配臨界值表'});
+ await trigger.click();
+ const dialog=page.getByRole('dialog');
+ const picker=dialog.getByRole('combobox',{name:'選擇附表'});
+ const assertCell=async(label:string,column:string,value:string,pdfPage:number)=>{
+  const columns=await dialog.getByRole('columnheader').allTextContents();
+  const row=dialog.getByRole('row').filter({has:dialog.getByRole('rowheader',{name:label,exact:true})});
+  await expect(row.getByRole('cell').nth(columns.indexOf(column)-1)).toHaveText(value);
+  await expect(dialog.getByRole('link')).toHaveAttribute('href',new RegExp(`#page=${pdfPage}$`));
+ };
+ await assertCell('5','2','5.79',8);
+ await picker.selectOption('normal');
+ await assertCell('0.3','0.02','0.1255',5);
+ await picker.selectOption('studentT');
+ await assertCell('7','0.025','2.365',6);
+ await picker.selectOption('chiSquare');
+ await assertCell('8','0.025','17.5345',7);
+ await page.keyboard.press('Escape');
+ await expect(trigger).toBeFocused();
+ await expect(page.locator('.feedback')).toHaveCount(0);
 });
