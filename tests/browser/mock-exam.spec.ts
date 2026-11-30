@@ -1,7 +1,57 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
-import {createMockRun} from '../../lib/mock-exam.mjs';
+import {createMockRun,finishMockPaper} from '../../lib/mock-exam.mjs';
+import type {Bank} from '../../lib/types';
 const open=async(page:any)=>page.getByRole('navigation',{name:'主要導覽'}).getByRole('button',{name:'模擬考',exact:true}).click();
+
+for(const width of [390,1440])test(`mock exam history shows ten records per page below subject setup at ${width}px`,async({page})=>{
+ const bank:Bank=JSON.parse(readFileSync('data/bank.json','utf8'));
+ const questions=new Map(bank.questions.map(question=>[question.id,question]));
+ const time=Date.UTC(2026,0,24);
+ const template=createMockRun(bank,[],'history-template',time,Math.random,[0]);
+ const runs=Array.from({length:23},(_,index)=>{
+  const started=time-index*86400000;
+  const createdAt=new Date(started).toISOString();
+  const paper=finishMockPaper({...template.papers[0],startedAt:createdAt},questions,started+60000);
+  return {id:crypto.randomUUID(),createdAt,papers:[paper]};
+ });
+ await page.addInitScript(mockRuns=>{
+  const key='yueri:next:v1:guest';
+  if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,bookmarks:[],history:[],notes:{},records:{},wrong:{},mockRuns}));
+ },runs);
+ await page.setViewportSize({width,height:900});
+ await page.goto('/demo/');
+ await open(page);
+ const history=page.getByRole('region',{name:'完整模擬考紀錄'});
+ const rows=history.locator('.history-row');
+ const visibleDates=()=>rows.locator('time').evaluateAll(elements=>elements.map(element=>element.getAttribute('datetime')));
+ const pagination=history.getByRole('navigation',{name:'模擬考紀錄分頁'});
+ const previous=pagination.getByRole('button',{name:'上一頁'});
+ const next=pagination.getByRole('button',{name:'下一頁'});
+ await expect(history).toBeVisible();
+ expect(await history.evaluate(section=>section.previousElementSibling?.querySelector('h2')?.textContent)).toBe('開始單科模擬考');
+ await expect(rows).toHaveCount(10);
+ expect(await visibleDates()).toEqual(runs.slice(0,10).map(run=>run.createdAt));
+ await expect(previous).toBeDisabled();
+
+ await next.click();
+ await expect(pagination.getByRole('status')).toHaveText('第 2 / 3 頁');
+ await expect(rows).toHaveCount(10);
+ expect(await visibleDates()).toEqual(runs.slice(10,20).map(run=>run.createdAt));
+ const recordDate=await rows.first().locator('time').innerText();
+ await rows.first().getByRole('button',{name:'查看這回紀錄'}).click();
+ await expect(page.getByRole('heading',{name:`本回模擬考 · ${recordDate}`,exact:true})).toBeVisible();
+
+ await next.click();
+ await expect(rows).toHaveCount(3);
+ expect(await visibleDates()).toEqual(runs.slice(20).map(run=>run.createdAt));
+ await expect(next).toBeDisabled();
+ await previous.click();
+ await expect(pagination.getByRole('status')).toHaveText('第 2 / 3 頁');
+ await expect(rows).toHaveCount(10);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
+
 for(const width of [390,1440])test(`mock exam saves answers, timing and scores at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});await page.goto('/demo/');await open(page);
  await expect(page.getByRole('table')).toBeVisible();await expect(page.getByRole('row')).toHaveCount(11);
