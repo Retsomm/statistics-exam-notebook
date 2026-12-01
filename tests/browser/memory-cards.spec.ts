@@ -4,8 +4,11 @@ for(const width of [390,1440])test(`memory cards flip, save, reload and remove a
  await page.setViewportSize({width,height:900});await page.goto('/demo/');
  const nav=()=>page.getByRole('navigation',{name:'主要導覽'});
  await openPersonalSection(page,'重點整理');
+ await expect(page.getByRole('region',{name:'逐張記憶卡複習'})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'記憶卡片',exact:true})).toHaveAttribute('aria-pressed','true');
  await page.getByRole('group',{name:'重點整理科目'}).getByRole('button',{name:/^資料處理大意/}).click();
+ await expect(page.getByRole('region',{name:'逐張記憶卡複習'})).toBeInViewport();
+ await expect(page.locator('.note-card, .course-outline, .statistics-guide')).toHaveCount(0);
  await page.getByLabel('選擇資料處理章節').selectOption('3-3');
  const card=page.getByRole('article',{name:'資料鏈結層的責任',exact:true});await expect(card).toBeVisible();
  await expect(card.locator('.memory-back')).toHaveAttribute('aria-hidden','true');

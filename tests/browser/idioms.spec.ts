@@ -4,10 +4,12 @@ for(const width of [390,1440])test(`idiom dictionary and shared answers at ${wid
  await page.setViewportSize({width,height:900});
  await page.goto('/demo/');
  await openPersonalSection(page,'重點整理');
+ await page.getByRole('button',{name:'完整重點',exact:true}).click();
+ await page.getByRole('group',{name:'重點整理科目'}).getByRole('button',{name:/^國文/}).click();
  await page.getByRole('button',{name:/歷屆成語庫/}).click();
  await expect(page.locator('.idiom-card')).toHaveCount(20);
  const first=await page.locator('.idiom-card h3').first().textContent();
- await page.getByRole('button',{name:'下一頁',exact:true}).click();
+ await page.getByRole('navigation',{name:'重點整理分頁（上方）'}).getByRole('button',{name:'第 2 頁',exact:true}).click();
  await expect(page.locator('.idiom-card h3').first()).not.toHaveText(first!);
  const search=page.getByRole('searchbox',{name:'搜尋成語'});
  await search.fill('別無長物');
