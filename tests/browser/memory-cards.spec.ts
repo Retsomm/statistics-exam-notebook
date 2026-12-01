@@ -8,7 +8,12 @@ for(const width of [390,1440])test(`memory cards flip, save, reload and remove a
  await expect(page.getByRole('button',{name:'記憶卡片',exact:true})).toHaveAttribute('aria-pressed','true');
  await page.getByRole('group',{name:'重點整理科目'}).getByRole('button',{name:/^資料處理大意/}).click();
  await expect(page.getByRole('region',{name:'逐張記憶卡複習'})).toBeInViewport();
- await expect(page.locator('.note-card, .course-outline, .statistics-guide')).toHaveCount(0);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await expect(page.locator('.personal-identity, .personal-tabs, .notes-subjects, .note-card, .course-outline, .statistics-guide')).toHaveCount(0);
+ await page.getByRole('button',{name:'返回科目選擇',exact:true}).click();
+ await expect(page.getByRole('region',{name:'逐張記憶卡複習'})).toHaveCount(0);
+ await expect(page.getByRole('tab',{name:'重點整理',exact:true})).toBeVisible();
+ await page.getByRole('group',{name:'重點整理科目'}).getByRole('button',{name:/^資料處理大意/}).click();
  await page.getByLabel('選擇資料處理章節').selectOption('3-3');
  const card=page.getByRole('article',{name:'資料鏈結層的責任',exact:true});await expect(card).toBeVisible();
  await expect(card.locator('.memory-back')).toHaveAttribute('aria-hidden','true');
