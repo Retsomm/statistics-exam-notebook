@@ -45,7 +45,7 @@ export default function StudyNotes({subject,setSubject,presentation,setPresentat
  const pageCount=Math.ceil(total/size);
  const currentPage=Math.min(page,Math.max(0,pageCount-1));
  const pageNumbers=[...new Set([
-  ...(currentPage===0?[1]:[1,2,currentPage,currentPage+1,currentPage+2]),pageCount-1,pageCount,
+  1,2,currentPage,currentPage+1,currentPage+2,pageCount-1,pageCount,
  ].filter(number=>number>=1&&number<=pageCount))].sort((a,b)=>a-b);
 
  const pageButtons=pageNumbers.flatMap((number,index)=>{
@@ -76,6 +76,7 @@ export default function StudyNotes({subject,setSubject,presentation,setPresentat
       onClick={()=>goToPage(number)}
      >{label}</button>;
    })}
+   {currentPage+1<pageCount&&<button type="button" className="btn" style={{flex:"0 0 auto",maxWidth:"none",paddingInline:4}} onClick={()=>goToPage(currentPage+2)}>下一頁</button>}
   </nav>;
  const reviewingCards=subject!==null&&isCards;
  return <>
