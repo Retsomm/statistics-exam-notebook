@@ -22,6 +22,6 @@ export default function PersonalCenter({screen,email,demo,onNavigate,children,co
   <header className="personal-identity"><div className="personal-avatar" aria-hidden="true">{demo?<Icon name="user"/>:name.slice(0,1).toUpperCase()}</div><div className="personal-identity-text"><p className="eyebrow">MY LEARNING SPACE</p><strong>{name}的學習空間</strong><p>{demo?'訪客模式，學習紀錄保存在目前瀏覽器。':email}</p></div><span className="personal-identity-note">每一次回來，都是累積。</span></header>
   <div className="personal-tabs" role="tablist" aria-label="個人中心功能">{sections.map((item,index)=><button key={item.screen} id={`personal-tab-${item.screen}`} role="tab" aria-selected={active===item.screen} aria-controls="personal-panel" tabIndex={active===item.screen?0:-1} onKeyDown={event=>onKey(event,index)} onClick={()=>onNavigate(item.screen)}><Icon name={item.icon}/><span>{item.label}</span></button>)}</div>
   </>}
-  <section id="personal-panel" role={compact?undefined:'tabpanel'} aria-labelledby={compact?undefined:`personal-tab-${active}`} tabIndex={compact?undefined:0}>{children}</section>
+  <section id="personal-panel" role={compact?undefined:'tabpanel'} aria-labelledby={compact?undefined:`personal-tab-${active}`} tabIndex={compact||active==='notes'?undefined:0}>{children}</section>
  </section>;
 }
