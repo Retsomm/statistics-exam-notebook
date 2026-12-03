@@ -47,7 +47,12 @@ for(const exam of bank.exams){
  const ids=bank.questions.filter(question=>question.examId===exam.id).map(question=>question.id);
  exam.explanationCount=ids.filter(id=>entries[id]?.summary&&entries[id]?.options).length;
 }
-writeFileSync(new URL('../public/vocabulary.json',import.meta.url),JSON.stringify(buildVocabularyIndex(bank.questions,explanations)));
+const reviews=JSON.parse(readFileSync(new URL('../data/english-vocabulary-review.json',import.meta.url),'utf8'));
+const vocabulary=buildVocabularyIndex(bank.questions,explanations);
+const reviewedVocabulary=Object.fromEntries(Object.entries(vocabulary).map(([id,item])=>[
+ id,reviews[id]?{...item,review:reviews[id]}:item,
+]));
+writeFileSync(new URL('../public/vocabulary.json',import.meta.url),JSON.stringify(reviewedVocabulary));
 writeFileSync(new URL('../public/bank.json',import.meta.url),JSON.stringify(bank));
 
 writeFileSync(new URL('../public/version.json',import.meta.url),JSON.stringify({version:buildVersion()})+'\n');
