@@ -163,8 +163,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .notes-intro h2{font-size:clamp(20px,3vw,28px);line-height:1.5;margin:8px 0 14px}
 .notes-intro p{max-width:78ch;line-height:1.85}
 .notes-subjects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
-.notes-subjects .btn{display:flex;flex-direction:column;white-space:normal;height:auto;min-height:78px;padding:12px;gap:6px;line-height:1.5;text-align:center}
+.notes-subject{display:grid;align-content:start;gap:8px;min-width:0}
+.notes-subjects .notes-subject-entry{display:flex;flex-direction:column;white-space:normal;height:auto;min-height:78px;padding:12px;gap:6px;line-height:1.5;text-align:center}
 .notes-subjects small{font-size:12px;opacity:.8;font-weight:400}
+.notes-dictionary-entry{min-height:44px;justify-content:center;white-space:normal;text-align:center;color:var(--green)}
+.notes-content-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.notes-content-nav .btn{min-height:44px}
 .notes-subject-title{scroll-margin-top:24px}
 .notes-mode{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .notes-filters{display:flex;gap:14px;align-items:end;margin:20px 0;flex-wrap:wrap}
