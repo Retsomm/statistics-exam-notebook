@@ -11,7 +11,7 @@ import {PageHeading,EmptyState,LoadingState} from './study-ui';
 import VocabularyCard from './vocabulary-card';
 import NoteRichSections from './note-rich-sections';
 import MemoryDeck from './memory-deck';
-import {buildMemoryCards} from '@/lib/memory-cards.mjs';
+import {buildMemoryCards,memoryCardSearchText} from '@/lib/memory-cards.mjs';
 import StudyNoteCard, {type StudyNote} from './study-note-card';
 const allNotes:StudyNote[]=[...notesData.notes,...courseData.notes,...statisticsData.notes];
 
@@ -27,16 +27,20 @@ export default function StudyNotes({subject,setSubject,presentation,setPresentat
  const exams=useMemo(()=>new Map(bank.exams.map(e=>[e.id,e])),[bank]);
  const saved=useMemo(()=>new Set(savedWords),[savedWords]);
  const savedIdiomSet=useMemo(()=>new Set(savedIdioms),[savedIdioms]);
- const subjectNotes=allNotes.filter(note=>note.subjectIndex===subject&&(subject!==1||note.track===(mode==='notes'?'civics':'english')));
+ const subjectNotes=useMemo(()=>allNotes.filter(note=>note.subjectIndex===subject&&(subject!==1||note.track===(mode==='notes'?'civics':'english'))),[subject,mode]);
  const groups=[...new Set(subjectNotes.map(note=>note.group))];
  const activeCourse=subject===2?statisticsData:courseData;
  const professional=subject===2||subject===3||(subject===1&&mode==='notes');
  const covered=new Set(subjectNotes.flatMap(note=>note.questionIds)).size;
  const subjectTotal=bank.questions.filter(q=>q.subjectIndex===subject&&(subject!==1||q.number<=35)).length;
- const filtered=useMemo(()=>allNotes.filter(note=>note.subjectIndex===subject&&(subject!==1||note.track===(mode==='notes'?'civics':'english'))&&(chapter==='all'||note.chapter===chapter)&&(group==='all'||note.group===group)&&(!query||JSON.stringify([note.title,note.lead,note.points,note.example,note.trap,note.recall,note.answer,note.mnemonic,note.sections,note.vocabularyIds?.map(id=>vocabulary[id]),note.questionIds,note.questionIds.map(id=>{const q=questions.get(id);return q?`${q.year} 年 第 ${q.number} 題 ${q.stem}`:'';})]).toLocaleLowerCase().includes(query))),[subject,chapter,group,query,questions,mode,vocabulary]);
+ const scopedNotes=useMemo(()=>subjectNotes.filter(note=>(chapter==='all'||note.chapter===chapter)&&(group==='all'||note.group===group)),[subjectNotes,chapter,group]);
+ const filtered=useMemo(()=>scopedNotes.filter(note=>!query||JSON.stringify([note.title,note.lead,note.points,note.example,note.trap,note.recall,note.answer,note.mnemonic,note.sections,note.vocabularyIds?.map(id=>vocabulary[id]),note.questionIds,note.questionIds.map(id=>{const q=questions.get(id);return q?`${q.year} 年 第 ${q.number} 題 ${q.stem}`:'';})]).toLocaleLowerCase().includes(query)),[scopedNotes,query,questions,vocabulary]);
  const savedMemorySet=useMemo(()=>new Set(savedMemory),[savedMemory]);
- const memoryCards=useMemo(()=>buildMemoryCards(filtered).filter(card=>(!onlySaved||savedMemorySet.has(card.id))&&(!query||`${card.term} ${card.front} ${card.back} ${card.sourceTitle} ${card.group}`.toLocaleLowerCase().includes(query))),[filtered,onlySaved,savedMemorySet,query]);
- const words=useMemo(()=>Object.entries(vocabulary).filter(([,item])=>(wordYear==='all'||questions.get(item.questionId)?.year===Number(wordYear))&&(!query||`${item.word} ${item.meaning} ${item.partOfSpeech} ${item.usage}`.toLocaleLowerCase().includes(query))).sort((a,b)=>a[1].word.localeCompare(b[1].word,'en')||a[0].localeCompare(b[0])),[vocabulary,wordYear,query,questions]);
+ const memoryCards=useMemo(()=>{
+  const matchingSourceIds=new Set(scopedNotes.filter(note=>note.questionIds.includes(query)).map(note=>note.id));
+  return buildMemoryCards(scopedNotes).filter(card=>(!onlySaved||savedMemorySet.has(card.id))&&(!query||memoryCardSearchText(card).includes(query)||matchingSourceIds.has(card.noteId)));
+ },[scopedNotes,onlySaved,savedMemorySet,query]);
+ const words=useMemo(()=>Object.entries(vocabulary).filter(([,item])=>(wordYear==='all'||questions.get(item.questionId)?.year===Number(wordYear))&&(!query||[item.word,item.meaning,item.partOfSpeech,item.review?.kk,item.review?.definition,item.review?.example,item.usage].join(' ').toLocaleLowerCase().includes(query))).sort((a,b)=>a[1].word.localeCompare(b[1].word,'en')||a[0].localeCompare(b[0])),[vocabulary,wordYear,query,questions]);
  const idioms=useMemo(()=>filterIdioms(idiomsData.entries,{query,year:wordYear,questions}),[query,wordYear,questions]);
  const isWords=subject===1&&mode==='words',isIdioms=subject===0&&mode==='idioms',isDictionary=isWords||isIdioms,isCards=!isDictionary&&presentation==='cards',total=isWords?words.length:isIdioms?idioms.length:isCards?memoryCards.length:filtered.length,size=isDictionary?wordPageSize:isCards?memoryCards.length||1:pageSize;
  useEffect(()=>{

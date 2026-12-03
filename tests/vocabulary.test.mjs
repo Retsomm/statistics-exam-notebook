@@ -18,6 +18,19 @@ test('every English vocabulary entry has one stable card and an existing source 
  const reverse=buildVocabularyIndex([...bank.questions].reverse(),explanations);assert.deepEqual(Object.keys(reverse).sort(),words.sort());
 });
 
+test('the published word list includes a sense-specific English definition and example',()=>{
+ const catalog=JSON.parse(readFileSync(new URL('../public/vocabulary.json',import.meta.url)));
+ const words=Object.values(catalog);
+ assert.ok(words.length>900);
+ for(const {word,review} of words){
+  assert.ok(review?.definition.trim()&&review?.example.trim(),word);
+  if(/^[a-z]+(?:-[a-z]+)*$/i.test(word))assert.ok(review.kk,word);
+ }
+ assert.ok(words.some(({word,review})=>word==='founder'&&review.kk==='ˋfaʊndɚ'&&review.example.includes('founder')));
+ const distinctSenses=words.filter(({word})=>word==='identification');
+ assert.equal(new Set(distinctSenses.map(({review})=>review.definition)).size,2);
+});
+
 test('identical English words and phrases from different years share one card and preserve legacy bookmarks',()=>{
  const item={word:'look up',partOfSpeech:'phr. v.',meaning:'查詢',usage:'look up a word：查一個單字'};
  const other={...item,usage:'look up the record：查紀錄'};

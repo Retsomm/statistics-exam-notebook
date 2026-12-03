@@ -3,14 +3,14 @@ import {useMemo,useState} from 'react';
 import notes from '@/data/study-notes.json';
 import statistics from '@/data/statistics-course.json';
 import processing from '@/data/data-processing-course.json';
-import {buildMemoryCards} from '@/lib/memory-cards.mjs';
+import {buildMemoryCards,memoryCardSearchText} from '@/lib/memory-cards.mjs';
 import MemoryDeck from './memory-deck';
 import {EmptyState} from './study-ui';
 const cards=buildMemoryCards([...notes.notes,...statistics.notes,...processing.notes]);
 export default function MemoryCollection({saved,onToggle,subjects,canSave}:{saved:string[];onToggle:(id:string)=>void;subjects:string[];canSave:boolean}){
  const [query,setQuery]=useState(''),[subject,setSubject]=useState('all');
  const savedSet=useMemo(()=>new Set(saved),[saved]);
- const filtered=cards.filter(card=>savedSet.has(card.id)&&(subject==='all'||card.subjectIndex===Number(subject))&&`${card.term} ${card.front} ${card.back} ${card.sourceTitle}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+ const filtered=cards.filter(card=>savedSet.has(card.id)&&(subject==='all'||card.subjectIndex===Number(subject))&&memoryCardSearchText(card).includes(query.trim().toLocaleLowerCase()));
  const available=cards.filter(card=>savedSet.has(card.id)).length;
  return <><h2>我的記憶卡片 · {available} 張</h2><div className="notes-filters"><label>搜尋收藏卡片<input className="search" type="search" value={query} onChange={e=>{setQuery(e.target.value);}}/></label><label>收藏卡片科目<select className="select" value={subject} onChange={e=>{setSubject(e.target.value);}}><option value="all">全部科目</option>{subjects.map((name,index)=><option value={index} key={name}>{name}</option>)}</select></label></div>
  {saved.length>available&&<p className="notice">另有 {saved.length-available} 張收藏暫無對應內容，已保留收藏紀錄。</p>}
