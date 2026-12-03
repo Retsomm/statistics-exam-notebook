@@ -4,9 +4,15 @@ for(const width of [390,1440])test(`idiom dictionary and shared answers at ${wid
  await page.setViewportSize({width,height:900});
  await page.goto('/demo/');
  await openPersonalSection(page,'重點整理');
- await page.getByRole('button',{name:'完整重點',exact:true}).click();
- await page.getByRole('group',{name:'重點整理科目'}).getByRole('button',{name:/^國文/}).click();
- await page.getByRole('button',{name:/歷屆成語庫/}).click();
+ const subjects=page.getByRole('group',{name:'重點整理科目'});
+ const returnToSubjects=page.getByRole('button',{name:'返回科目選擇',exact:true});
+ await subjects.getByRole('button',{name:'歷屆成語庫',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'歷屆成語庫',exact:true})).toBeVisible();
+ await expect(page.getByRole('region',{name:'逐張記憶卡複習'})).toHaveCount(0);
+ await returnToSubjects.click();
+ await subjects.getByRole('button',{name:/^國文/}).click();
+ await expect(page.getByRole('region',{name:'逐張記憶卡複習'})).toBeVisible();
+ await page.getByRole('navigation',{name:'重點整理導覽'}).getByRole('button',{name:'歷屆成語庫',exact:true}).click();
  await expect(page.locator('.idiom-card')).toHaveCount(20);
  const first=await page.locator('.idiom-card h3').first().textContent();
  await page.getByRole('navigation',{name:'重點整理分頁（上方）'}).getByRole('button',{name:'第 2 頁',exact:true}).click();
