@@ -150,3 +150,22 @@ test('the last unseen dependent item includes its already-seen prerequisites in 
   const paper=drawMockPaper(bank,subject,history,()=>0.4),position=paper.ids.indexOf(ids[0]);assert.ok(position>=0);assert.deepEqual(paper.ids.slice(position,position+ids.length),ids);
  }
 });
+
+test('Chinese covers the entire bank before repeating in each of two cycles',()=>{
+ const total=bank.questions.filter(q=>q.subjectIndex===0).length,runs=[];
+ for(let cycle=0;cycle<2;cycle++){
+  const seen=new Set();
+  while(seen.size<total){
+   const run=createMockRun(bank,runs,crypto.randomUUID(),start+runs.length,()=>0.37,[0]);
+   const p=run.papers[0];
+   assert.ok(p.ids.length);
+   for(const id of p.ids){assert.ok(!seen.has(id),id);seen.add(id);}
+   p.startedAt=run.createdAt;
+   p.choices=Object.fromEntries(p.ids.map(id=>[id,qmap.get(id).accepted[0].split('')]));
+   run.papers=[finishMockPaper(p,qmap,start+runs.length+1)];
+   assert.equal(run.papers[0].score,100);
+   assert.ok(validMockRun(run));
+   runs.unshift(run);
+  }
+ }
+});
