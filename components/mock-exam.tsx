@@ -2,7 +2,7 @@
 import {allowsMultipleChoices} from '@/lib/scoring.mjs';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {Bank,StudyState,MockRun,MockPaper,StudySession} from '@/lib/types';
-import {createMockRun,finishMockPaper,formatDuration,mockAverage,remainingMs,resetMockRuns,latestMockScores} from '@/lib/mock-exam.mjs';
+import {createMockRun,finishMockPaper,formatDuration,mockAverage,remainingMs,latestMockScores} from '@/lib/mock-exam.mjs';
 import {grade} from '@/lib/study.mjs';
 import {formatScore} from '@/lib/scoring.mjs';
 import reference from '@/data/mock-exam-reference.json';
@@ -14,7 +14,7 @@ export type MockReview={runId:string;subject:number;index:number};
 type Props={review:MockReview|null;setReview:(review:MockReview|null)=>void;renderPractice:(props:QuestionPracticeProps & {key?:string})=>ReactNode;bank:Bank;study:StudyState;update:(fn:(s:StudyState)=>void)=>void;onStar:(id:string)=>void;onReport:(id:string)=>void;onViewExplanation:(id:string)=>void};
 const HISTORY_PAGE_SIZE=10;
 export default function MockExam({review,setReview,renderPractice,bank,study,update,onStar,onReport,onViewExplanation}:Props){
- const [selectedId,setSelectedId]=useState<string|null>(null),[resetConfirm,setResetConfirm]=useState(false),[confirm,setConfirm]=useState(false);
+ const [selectedId,setSelectedId]=useState<string|null>(null),[resetTarget,setResetTarget]=useState<string|null>(null),[confirm,setConfirm]=useState(false);
  const [historyPage,setHistoryPage]=useState(0);
  const questions=useMemo(()=>new Map(bank.questions.map(q=>[q.id,q])),[bank]);
  const allRuns=study.mockRuns||[],runs=allRuns.filter(r=>!r.resetAt),run=runs.find(r=>r.papers.some(p=>p.startedAt&&!p.completedAt))||runs.find(r=>r.id===selectedId)||runs[0];
@@ -30,7 +30,7 @@ export default function MockExam({review,setReview,renderPractice,bank,study,upd
  updateRef.current=update;
  const change=(fn:(r:MockRun)=>void)=>{if(run)update(s=>{const r=s.mockRuns.find(r=>r.id===run.id);if(r)fn(r);});};
  const active=run?.papers.find(p=>p.startedAt&&!p.completedAt);
- const clockKey=active&&run?`mock-clock:${run.id}:${active.subjectIndex}`:null;
+ const clockKey=active&&run?`mock-clock:${run.id}:${active.subjectIndex}${active.resetVersion ? ":"+active.resetVersion : ""}`:null;
  const paused=running!==clockKey;
  useEffect(()=>{
   if(!clockKey||!active||!run)return;
@@ -43,7 +43,7 @@ export default function MockExam({review,setReview,renderPractice,bank,study,upd
   const initial=left,started=performance.now();
   const save=(value:number)=>updateRef.current(state=>{
    const paper=state.mockRuns.find(item=>item.id===runId&&!item.resetAt)?.papers.find(item=>item.subjectIndex===subject);
-   if(paper&&!paper.completedAt)paper.clockLeftMs=Math.min(paper.clockLeftMs??value,value);
+   if(paper&&!paper.completedAt&&paper.resetVersion===active.resetVersion)paper.clockLeftMs=Math.min(paper.clockLeftMs??value,value);
   });
   setDisplayMs(left);
   if(paused){if(active.clockLeftMs!==left)save(left);return;}
@@ -78,7 +78,7 @@ export default function MockExam({review,setReview,renderPractice,bank,study,upd
  const reviewed=review&&run?.id===review.runId&&run.papers.find(p=>p.subjectIndex===review.subject&&p.completedAt);
  return <><PageHeading title="模擬考"/>
  <p><a href={reference.schedule.source} target="_blank" rel="noreferrer">116 年考選部日程表 ↗</a></p>
- <div className="action-row"><button className="btn danger" disabled={!runs.length} onClick={()=>setResetConfirm(true)}>重置模擬考分數</button></div>
+ {clockKey&&<div className="action-row"><button className="btn danger" onClick={()=>setResetTarget(clockKey)}>重置本次考試</button></div>}
  {active&&paused?<section className="settings-card"><h2>模擬考已暫停</h2><p>{bank.subjects[active.subjectIndex]} · 第 {active.index+1} 題 · 剩餘 {formatDuration(displayMs,true)}</p><button className="btn primary" onClick={()=>setRunning(clockKey)}>繼續作答</button></section>:active?<><section className="mock-clock" aria-label="模擬考計時"><strong>剩餘時間 <time>{formatDuration(displayMs,true)}</time></strong><span>已用 {formatDuration(active.durationMs-displayMs)} · {active.ids.filter(id=>active.choices[id]?.length).length} / {active.ids.length} 題</span><button className="btn" onClick={()=>setRunning(null)}>暫停模擬考</button><button className="btn" onClick={()=>setConfirm(true)}>提前交卷</button></section>{paperUI(active,active.index)}</>:reviewed? <><button className="btn" onClick={()=>setReview(null)}>返回模擬考成績</button>{paperUI(reviewed,review!.index,true)}</>:<>
  {run?<section className="settings-card"><h2>本回模擬考 · {new Date(run.createdAt).toLocaleString('zh-TW')}</h2><div className="mock-papers">{run.papers.map(p=><article key={p.subjectIndex}><h3>{bank.subjects[p.subjectIndex]}</h3><p>{p.ids.length} 題 · 60 分鐘 · 滿分 100</p>{p.completedAt?<><div className="mock-score-board"><strong>{formatScore(p.score!)} 分</strong><span className="score-sticker" aria-hidden="true"/></div><p>{p.timedOut?'時間到自動交卷':'提前交卷'} · 用時 {formatDuration(p.elapsedMs!)} · 剩餘 {formatDuration(p.remainingMs!,true)}</p><button className="btn" onClick={()=>setReview({runId:run.id,subject:p.subjectIndex,index:0})}>檢視作答與解析</button></>:<button className="btn primary"  onClick={()=>{setRunning(`mock-clock:${run.id}:${p.subjectIndex}`);change(r=>{const paper=r.papers.find(v=>v.subjectIndex===p.subjectIndex)!;paper.clockLeftMs??=paper.durationMs;if(!paper.startedAt)paper.startedAt=new Date().toISOString();});}}>開始{bank.subjects[p.subjectIndex]}</button>}</article>)}</div>{mockAverage(run)!==null&&<p className="notice">四科平均：{formatScore(mockAverage(run)!)} 分{run.papers.some(p=>p.score===0)||mockAverage(run)!<50?' · 未達基本錄取資格':' · 可對照下方歷年錄取標準'}</p>}</section>:null}
  <section className="settings-card"><h2>開始單科模擬考</h2><div className="mock-papers">{bank.subjects.map((name,subject)=><article key={name}><h3>{name}</h3><p>60 分鐘 · 滿分 100</p><button className="btn primary" onClick={()=>{const time=Date.now(),r=createMockRun(bank,allRuns,crypto.randomUUID(),time,Math.random,[subject]);r.papers[0].clockLeftMs=r.papers[0].durationMs;r.papers[0].startedAt=new Date(time).toISOString();update(s=>{s.mockRuns.unshift(r);});setSelectedId(r.id);setHistoryPage(0);setReview(null);setRunning(`mock-clock:${r.id}:${subject}`);}}>開始{name}模擬考</button></article>)}</div></section>
@@ -106,6 +106,16 @@ export default function MockExam({review,setReview,renderPractice,bank,study,upd
  {comparison(run||{id:'',createdAt:'',papers:[]})}
  </>}
  {confirm&&!paused&&active&&<ModalDialog subtitle="交卷後保存本次成績" closeLabel="繼續作答" footer={null} title="確認提前交卷" onClose={()=>setConfirm(false)}><p>已答 {active.ids.filter(id=>active.choices[id]?.length).length} / {active.ids.length} 題，剩餘 {formatDuration(displayMs,true)}。交卷後立即計分，未答題目以零分計算（官方一律給分題除外），無法修改本次成績。</p><div className="action-row"><button className="btn primary" onClick={finish}>確認交卷並計分</button><button className="btn" onClick={()=>setConfirm(false)}>繼續作答</button></div></ModalDialog>}
- {resetConfirm&&<ModalDialog title="重置模擬考分數" subtitle="只重置目前帳戶或訪客的模擬考" closeLabel="取消重置" onClose={()=>setResetConfirm(false)} footer={<><button className="btn" onClick={()=>setResetConfirm(false)}>取消</button><button className="btn danger" onClick={()=>{update(s=>{s.mockRuns=resetMockRuns(s.mockRuns);});setSelectedId(null);setHistoryPage(0);setReview(null);setResetConfirm(false);}}>確認重置分數</button></>}><p>將清除目前模擬考的分數、作答及計時紀錄，保留已出題的覆蓋率、一般練習、收藏與筆記。舊裝置同步或匯入舊備份不會恢復已重置的成績。</p></ModalDialog>}
+ {resetTarget&&resetTarget===clockKey&&run&&active&&<ModalDialog title="重置本次考試" subtitle={bank.subjects[active.subjectIndex]} closeLabel="取消重置" onClose={()=>setResetTarget(null)} footer={<><button className="btn" onClick={()=>setResetTarget(null)}>取消</button><button className="btn danger" onClick={()=>{
+  const startedAt=new Date().toISOString();
+  update(state=>{
+   const target=state.mockRuns.find(item=>item.id===run.id&&!item.resetAt);
+   if(!target)return;
+   target.papers=target.papers.map(paper=>paper.subjectIndex===active.subjectIndex&&paper.startedAt===active.startedAt&&!paper.completedAt&&paper.resetVersion===active.resetVersion
+    ? {...paper,choices:{},index:0,clockLeftMs:paper.durationMs,startedAt,resetVersion:(paper.resetVersion??0)+1}
+    : paper);
+  });
+  setRunning(null);setConfirm(false);setResetTarget(null);
+ }}>確認重置</button></>}><p>將清除這份試卷的作答，回到第 1 題，並恢復完整的 60 分鐘。點選「繼續作答」後才開始計時。歷次成績與其他科目的進度都會保留。</p></ModalDialog>}
  </>;
 }

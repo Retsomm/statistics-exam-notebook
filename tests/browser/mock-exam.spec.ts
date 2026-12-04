@@ -91,11 +91,13 @@ for(const width of [390,1440])test(`subjects are independent and reset stays res
  await expect(page.getByText(/單科成績不直接與錄取總平均比較/)).toBeVisible();
  await page.getByRole('button',{name:'開始統計學大意模擬考',exact:true}).click();
  await expect(page.getByRole('heading',{name:'模擬考 · 統計學大意',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'重置模擬考分數',exact:true}).click();await page.getByRole('button',{name:'確認重置分數',exact:true}).click();
- await expect(page.getByText('尚無模擬考紀錄。',{exact:true})).toBeVisible();await expect(page.getByLabel('模擬考計時')).toHaveCount(0);
- await page.reload();await open(page);await expect(page.getByText('尚無模擬考紀錄。',{exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:'開始資料處理大意模擬考',exact:true})).toBeEnabled();
- await page.getByRole('button',{name:'開始資料處理大意模擬考',exact:true}).click();await expect(page.getByRole('heading',{name:'模擬考 · 資料處理大意',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'重置本次考試',exact:true}).click();await page.getByRole('button',{name:'確認重置',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'模擬考已暫停'})).toBeVisible();
+ await page.reload();await open(page);
+ await expect(page.getByText(/第 1 題 · 剩餘 60:00/)).toBeVisible();
+ const runs=await page.evaluate(()=>JSON.parse(localStorage.getItem('yueri:next:v1:guest')!).mockRuns);
+ expect(runs[0].papers[0].choices).toEqual({});
+ expect(runs[1].papers[0].completedAt).toBeTruthy();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 
