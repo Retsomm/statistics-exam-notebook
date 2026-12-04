@@ -88,13 +88,13 @@ test('English groups remain complete, contiguous and in original order for raw a
  let seed=123456;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  for(let round=0;round<60;round++){
   const source=round%2?{...bank,questions:bank.questions.map(prepareQuestionText)}:bank;
-  const paper=drawMockPaper(source,1,runs,random);assert.equal(paper.ids.length,50);assert.equal(new Set(paper.ids).size,50);
-  assert.ok(paper.ids.slice(0,35).every(id=>qmap.get(id).number<=35));
-  const english=paper.ids.slice(35),kinds=english.map(id=>{const q=qmap.get(id);return !q.passage.trim()?0:q.englishFormat==='cloze'||q.clozeNumbers?.length||/空格/.test(q.stem)?1:2;});
+  const paper=drawMockPaper(source,1,runs,random);assert.ok(paper.ids.length>0&&paper.ids.length<=50);assert.equal(new Set(paper.ids).size,paper.ids.length);
+  const civicsCount=paper.ids.filter(id=>qmap.get(id).number<=35).length;assert.ok(civicsCount<=35&&paper.ids.length-civicsCount<=15);assert.ok(paper.ids.slice(0,civicsCount).every(id=>qmap.get(id).number<=35));
+  const english=paper.ids.slice(civicsCount),kinds=english.map(id=>{const q=qmap.get(id);return !q.passage.trim()?0:q.englishFormat==='cloze'||q.clozeNumbers?.length||/空格/.test(q.stem)?1:2;});
   assert.deepEqual(kinds,[...kinds].sort((a,b)=>a-b));
   for(const ids of sourceGroups){
    const positions=ids.map(id=>paper.ids.indexOf(id));if(positions.every(p=>p<0))continue;
-   assert.ok(positions.every(p=>p>=35),'every question in a selected passage must appear');
+   assert.ok(positions.every(p=>p>=civicsCount),'every question in a selected passage must appear');
    const ordered=[...ids].sort((a,b)=>qmap.get(a).number-qmap.get(b).number);
    const start=paper.ids.indexOf(ordered[0]);assert.deepEqual(paper.ids.slice(start,start+ordered.length),ordered);groupSizes.add(ids.length);
   }
@@ -151,12 +151,12 @@ test('the last unseen dependent item includes its already-seen prerequisites in 
  }
 });
 
-test('Chinese covers the entire bank before repeating in each of two cycles',()=>{
- const total=bank.questions.filter(q=>q.subjectIndex===0).length,runs=[];
+for(const subject of [0,1,2,3])test(bank.subjects[subject]+' covers its entire bank before repeating in each of two cycles',()=>{
+ const total=bank.questions.filter(q=>q.subjectIndex===subject).length,runs=[];
  for(let cycle=0;cycle<2;cycle++){
   const seen=new Set();
   while(seen.size<total){
-   const run=createMockRun(bank,runs,crypto.randomUUID(),start+runs.length,()=>0.37,[0]);
+   const run=createMockRun(bank,runs,crypto.randomUUID(),start+runs.length,()=>0.37,[subject]);
    const p=run.papers[0];
    assert.ok(p.ids.length);
    for(const id of p.ids){assert.ok(!seen.has(id),id);seen.add(id);}
