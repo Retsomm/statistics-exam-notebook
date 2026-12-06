@@ -1292,6 +1292,12 @@
     "reviewedAt": "2026-10-19",
     "vocabulary": [
       {
+        "word": "instant",
+        "partOfSpeech": "adj.",
+        "meaning": "立即的；即時的",
+        "usage": "instant 修飾 response 時表示立即回應。本題要形容證人所在的房間彼此分開。"
+      },
+      {
         "word": "witness",
         "partOfSpeech": "n.／v.",
         "meaning": "證人；目擊",

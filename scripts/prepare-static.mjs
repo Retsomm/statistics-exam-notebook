@@ -23,6 +23,7 @@ mkdirSync(source,{recursive:true});
 const target=new URL('../public/explanations/',import.meta.url);rmSync(target,{recursive:true,force:true});mkdirSync(target,{recursive:true});
 const passages=JSON.parse(readFileSync(new URL('../data/english-passages.json',import.meta.url),'utf8'));
 const questionLexicon=JSON.parse(readFileSync(new URL('../data/english-question-vocabulary.json',import.meta.url),'utf8'));
+const reviews=JSON.parse(readFileSync(new URL('../data/english-vocabulary-review.json',import.meta.url),'utf8'));
 const explanations={};
 const classical=JSON.parse(readFileSync(new URL('../data/chinese-classical.json',import.meta.url),'utf8')).entries;
 const oldTranslations=JSON.parse(readFileSync(new URL('./editorial/chinese-classical-translations.json',import.meta.url),'utf8'));
@@ -31,7 +32,7 @@ for(const exam of bank.exams){
  const name=`${exam.id}.json`;
  const entries=readdirSync(source).includes(name)?JSON.parse(readFileSync(new URL(name,source),'utf8')):{};
  for(const question of bank.questions.filter(q=>q.examId===exam.id)){
-  if(entries[question.id])entries[question.id]=enrichEnglishExplanation(question,entries[question.id],passages,questionLexicon);
+  if(entries[question.id])entries[question.id]=enrichEnglishExplanation(question,entries[question.id],passages,questionLexicon,reviews);
   const reading=classical[question.id];
   if(reading){
    const entry=entries[question.id]||{summary:'',options:{}};
@@ -47,7 +48,6 @@ for(const exam of bank.exams){
  const ids=bank.questions.filter(question=>question.examId===exam.id).map(question=>question.id);
  exam.explanationCount=ids.filter(id=>entries[id]?.summary&&entries[id]?.options).length;
 }
-const reviews=JSON.parse(readFileSync(new URL('../data/english-vocabulary-review.json',import.meta.url),'utf8'));
 const vocabulary=buildVocabularyIndex(bank.questions,explanations);
 const reviewedVocabulary=Object.fromEntries(Object.entries(vocabulary).map(([id,item])=>[
  id,reviews[id]?{...item,review:reviews[id]}:item,
