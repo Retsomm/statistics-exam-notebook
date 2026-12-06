@@ -83,7 +83,7 @@ const StudyApp=({accountKey,email,demo=false,signOutAction,uid}:{accountKey:stri
     return()=>controller.abort();
   },[vocabularyRetry]);
   useEffect(()=>{if(!loaded)return;const timer=setTimeout(()=>{try{localStorage.setItem(key,JSON.stringify(study));setSaveError(false);}catch{setSaveError(true);}},150);return()=>clearTimeout(timer);},[study,loaded,key]);
-  useEffect(()=>{if(!loaded||!Object.keys(vocabulary).length)return;const aliases=new Map(Object.entries(vocabulary).flatMap(([id,item])=>[[id,id],...(item.legacyIds||[]).map(legacyId=>[legacyId,id] as const)]));const normalized=[...new Set(study.vocabularyBookmarks.map(id=>aliases.get(id)).filter((id):id is string=>!!id))];if(normalized.length!==study.vocabularyBookmarks.length||normalized.some((id,index)=>id!==study.vocabularyBookmarks[index]))cloud.mutate(s=>{s.vocabularyBookmarks=normalized;});},[loaded,vocabulary,study.vocabularyBookmarks,cloud]);
+  useEffect(()=>{if(!loaded||!Object.keys(vocabulary).length)return;const aliases=new Map(Object.entries(vocabulary).flatMap(([id,item])=>[[id,id],...(item.legacyIds||[]).map(legacyId=>[legacyId,id] as const)]));const normalized=[...new Set(study.vocabularyBookmarks.map(id=>aliases.get(id)??id))];if(normalized.length!==study.vocabularyBookmarks.length||normalized.some((id,index)=>id!==study.vocabularyBookmarks[index]))cloud.replace(current=>({...current,vocabularyBookmarks:[...new Set(current.vocabularyBookmarks.map(id=>aliases.get(id)??id))]}));},[loaded,vocabulary,study.vocabularyBookmarks,cloud]);
   useEffect(()=>{if(!message)return;const timer=setTimeout(()=>setMessage(''),4000);return()=>clearTimeout(timer);},[message]);
   const siteTheme=study.siteTheme??'ocean';
   useEffect(()=>{
@@ -143,7 +143,7 @@ const StudyApp=({accountKey,email,demo=false,signOutAction,uid}:{accountKey:stri
   };
   const star=(id:string)=>update(s=>{s.bookmarks=s.bookmarks.includes(id)?s.bookmarks.filter(x=>x!==id):[...s.bookmarks,id];});
   const explanationStar=(id:string)=>{update(s=>{s.explanationBookmarks=(s.explanationBookmarks||[]).includes(id)?s.explanationBookmarks.filter(x=>x!==id):[...(s.explanationBookmarks||[]),id];});setMessage((study.explanationBookmarks||[]).includes(id)?'已取消收藏解析。':'已加入「收藏解析」，可隨時回看。');};
-  const wordStar=(examId:string,item:Vocabulary)=>{const id=vocabularyId(examId,item);update(s=>{s.vocabularyBookmarks=s.vocabularyBookmarks.includes(id)?s.vocabularyBookmarks.filter(word=>word!==id):[...s.vocabularyBookmarks,id];});};
+  const wordStar=(examId:string,item:Vocabulary)=>{if(!cloud.ready){setMessage('收藏資料同步中，請稍後再試。');return;}const id=vocabularyId(examId,item);update(s=>{s.vocabularyBookmarks=s.vocabularyBookmarks.includes(id)?s.vocabularyBookmarks.filter(word=>word!==id):[...s.vocabularyBookmarks,id];});};
   const idiomStar=(term:string)=>update(s=>{s.idiomBookmarks=s.idiomBookmarks.includes(term)?s.idiomBookmarks.filter(id=>id!==term):[...s.idiomBookmarks,term];});
   const memoryStar=(id:string)=>cloud.replace(state=>({...state,memoryBookmarks:state.memoryBookmarks.includes(id)?state.memoryBookmarks.filter(value=>value!==id):[...state.memoryBookmarks,id]}));
   const collectionCounts={memory:study.memoryBookmarks.length,wrong:Object.keys(study.wrong).filter(id=>study.wrong[id].active&&qmap.has(id)).length,questions:study.bookmarks.length,explanations:study.explanationBookmarks.length,idioms:study.idiomBookmarks.length,words:study.vocabularyBookmarks.length};
