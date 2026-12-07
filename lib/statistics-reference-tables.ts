@@ -1,3 +1,5 @@
+import distributionData from '@/data/statistics-reference-distributions.json';
+
 // The 115 exam's appendices use left-tail probabilities for Z and right-tail probabilities for χ².
 const normal = {
  title: '標準常態累加機率表',
@@ -159,25 +161,74 @@ const studentT114 = {
  ].map(([label,row])=>({label,values:row.split(' ')})),
 };
 
-type ReferenceTable = typeof normal;
-const referenceTables:Readonly<Record<string,ReferenceTable>> = {
- '114-2s-3':studentT114,
- '114-2s-8':normalArea114,
- '114-2s-13':normalArea114,
- '114-2s-17':normalArea114,
- '114-2s-20':normalArea114,
- '114-2s-22':normalArea114,
- '114-2s-33':studentT114,
- '115-2s-14':normal,
- '115-2s-17':normal,
- '115-2s-19':chiSquare,
- '115-2s-21':normal,
- '115-2s-22':normal,
- '115-2s-26':normal,
- '115-2s-37':chiSquare,
- '115-2s-39':chiSquare,
+type ReferenceTable = Omit<typeof normal,'page'> & {page?:number};
+export type Distribution = 'normal'|'studentT'|'chiSquare'|'f';
+
+// Supplemental values are rounded quantiles of the corresponding distributions.
+const studentT = {
+ ...studentT114,
+ description: '從左側找自由度，從上方找右尾機率。雙尾檢定或雙尾信賴區間的總尾端機率要先除以 2。',
+ rows: [...studentT114.rows,...distributionData.extraStudentT]
+  .sort((a,b)=>(Number(a.label)||Infinity)-(Number(b.label)||Infinity)),
+};
+const fDistribution = {
+ ...distributionData.f,
+ title: 'F 分配臨界值表',
+ description: '本表使用右尾機率 α＝0.05。上方是分子自由度，左側是分母自由度。',
+ rowHeading: '分母自由度',
+};
+const extendedChiSquare = {...chiSquare,...distributionData.chiSquare};
+
+const generalTables:Record<Distribution,ReferenceTable> = {
+ normal: {...normal,page:undefined},
+ studentT: {...studentT,page:undefined},
+ chiSquare: {...extendedChiSquare,page:undefined},
+ f: fDistribution,
 };
 
-export function statisticsReferenceTable(questionId:string):ReferenceTable|undefined {
- return Object.hasOwn(referenceTables,questionId)?referenceTables[questionId]:undefined;
+const examTables:Readonly<Record<number,Record<Distribution,ReferenceTable>>> = {
+ 113: {
+  normal: {...normalArea114,rows:normalArea114.rows.slice(0,31)},
+  studentT: {
+   ...studentT,
+   columns: ['0.100','0.050','0.025','0.010','0.005'],
+   rows: studentT.rows
+    .filter(({label})=>!['49','63','110'].includes(label))
+    .map(({label,values})=>({label,values:values.slice(0,5)})),
+  },
+  chiSquare: {...extendedChiSquare,rows:extendedChiSquare.rows.filter(({label})=>label!=='120')},
+  f: {...fDistribution,page:8},
+ },
+ 114: {...generalTables,normal:normalArea114,studentT:studentT114},
+ 115: {...generalTables,normal,chiSquare},
+};
+
+const primaryDistribution:Readonly<Partial<Record<string,Distribution>>> = {
+ '113-2s-19':'studentT',
+ '113-2s-22':'chiSquare',
+ '113-2s-40':'f',
+ '114-2s-3':'studentT',
+ '114-2s-8':'normal',
+ '114-2s-13':'normal',
+ '114-2s-17':'normal',
+ '114-2s-20':'normal',
+ '114-2s-22':'normal',
+ '114-2s-33':'studentT',
+ '115-2s-14':'normal',
+ '115-2s-17':'normal',
+ '115-2s-19':'chiSquare',
+ '115-2s-21':'normal',
+ '115-2s-22':'normal',
+ '115-2s-26':'normal',
+ '115-2s-37':'chiSquare',
+ '115-2s-39':'chiSquare',
+};
+
+export function statisticsReferenceTables(questionId:string){
+ const [year,subject]=questionId.split('-');
+ if(subject!=='2s')return undefined;
+
+ const tables=examTables[Number(year)]??generalTables;
+ const primary=primaryDistribution[questionId];
+ return {tables,primary};
 }
