@@ -385,6 +385,17 @@
         "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=114010&c=512&s=0605&q=1&t=S",
         "https://wwwq.moex.gov.tw/exam/wFrmExamQandASearch.aspx?e=114010&y=2025"
       ]
+    },
+    {
+      "key": "bff9be24eadfb051a94b9f8feedebd9353c3fc9f5f5e64114f67055666fcf283",
+      "questionId": "113-0-27",
+      "kind": "scan",
+      "fixCommit": "b906d37eae0c9e3f6c31fa37b74dcd520217fee2",
+      "resolution": "核對原卷第 5 頁與標準答案 C。已補上第 26 題共用文章，修訂解析說明 C 的生活品質論點超出文意，並於正式站確認。",
+      "evidence": [
+        "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113010&c=505&s=0101&q=1#page=5",
+        "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=113010&c=505&s=0101&q=1"
+      ]
     }
   ]
 }
