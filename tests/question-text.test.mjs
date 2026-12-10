@@ -129,3 +129,22 @@ test('a compact question heading ends before the table markup',()=>{
  assert.match(questionTextPreview(question.stem,500),/在一迴歸分析中/);
  assert.doesNotMatch(questionTextPreview(question.stem,500),/\|/);
 });
+
+
+test('108-3d-1 renders both verified C functions with readable indentation without changing the original',()=>{
+ const original=bank.questions.find(q=>q.id==='108-3d-1');
+ const snapshot=structuredClone(original);
+ const q=prepareQuestionText(original);
+ const blocks=questionLayout(q.stem);
+ const expected="int func(int n) {\n    if (n < 10)\n        return n;\n    else\n        return ((func(n / 10) + n % 10) % 10);\n}\n\nint main(void) {\n    int n = 1357;\n    printf(\"%d\", func(n));\n    return 0;\n}";
+ assert.deepEqual(blocks.map(b=>b.type),['code','text']);
+ assert.equal(blocks[0].lines.join('\n'),expected);
+ assert.equal(blocks[0].lines.join('').replace(/\s/g,''),"int func(int n) { if (n<10) return n; else return ((func(n/10) + n%10)%10); }\nint main(void) { int n = 1357; printf(\"%d\", func(n)); return 0; }".replace(/\s/g,''));
+ assert.deepEqual(blocks[1].lines,['請問上列 C 程式之輸出為何？']);
+ assert.deepEqual(original,snapshot);
+ assert.deepEqual(q.accepted,['B']);
+ const reviewed=JSON.parse(readFileSync(new URL('../scripts/data-processing/reviewed-explanations.json',import.meta.url)))['108-3d-1'];
+ const generated=JSON.parse(readFileSync(new URL('../data/explanations/108-3d.json',import.meta.url)))['108-3d-1'];
+ assert.deepEqual(generated,reviewed);
+ assert.match(reviewed.summary,/\(9 \+ 7\) % 10 = 6/);
+});
