@@ -970,12 +970,12 @@
     ]
   },
   "110-3d-43": {
-    "summary": "依題目給定的數值與運算規則逐步計算，結果是「1018 byte」。\n\n因此應選（C）1018 byte。",
+    "summary": "本題考資料容量的十進位單位。Exabyte（EB）等於 10¹⁸ bytes，因此選 C。原卷四個選項的 12、15、18、21 都是上標次方，不是 1012、1015、1018、1021 這些整數。\n\n一、先認識 bit 與 byte。bit（位元）是二進位的基本單位，數值只有 0 或 1；1 byte（位元組）= 8 bits。容量單位中的大寫 B 表示 byte，小寫 b 通常表示 bit。\n\n二、十進位容量每升一級乘以 1000，也就是乘以 10³。因此指數每次增加 3：KB（千位元組）= 10³ B；MB = 10⁶ B；GB = 10⁹ B；TB = 10¹² B；PB = 10¹⁵ B；EB = 10¹⁸ B；ZB = 10²¹ B；YB = 10²⁴ B。順序由小到大為 KB、MB、GB、TB、PB、EB、ZB、YB。從 KB 算第一級，EB 是第六級，3 × 6 = 18。\n\n三、實際換算：1 EB = 1000 PB = 1,000,000 TB = 1,000,000,000 GB = 1,000,000,000,000,000,000 B。你選的 A（10¹² B）其實是 1 TB，EB 比 TB 大 10⁶ 倍，也就是一百萬倍。\n\n四、不要混淆十進位與二進位。十進位前綴 kilo、mega、giga、tera、peta、exa 每級為 1000 倍；二進位前綴 Ki、Mi、Gi、Ti、Pi、Ei 每級為 1024 倍。1 EB = 10¹⁸ B；1 EiB（Exbibyte）= 1024⁶ B = 2⁶⁰ B = 1,152,921,504,606,846,976 B。兩者並不相等。舊教材有時將 KB 等符號用於二進位容量，但本題明確採十進位選項，應依標準單位作答。\n\n考前速記：T、P、E、Z 分別對應 12、15、18、21 次方。每往上一級，指數加 3。答案為 C。",
     "options": {
-      "A": "1012 byte：依照上方的計算或判斷，正確結果是「1018 byte」；「1012 byte」與實際結果不符。",
-      "B": "1015 byte：依照上方的計算或判斷，正確結果是「1018 byte」；「1015 byte」與實際結果不符。",
-      "C": "1018 byte：依題目給定的數值與運算規則逐步計算，結果是「1018 byte」。",
-      "D": "1021 byte：依照上方的計算或判斷，正確結果是「1018 byte」；「1021 byte」與實際結果不符。"
+      "A": "錯誤。10¹² bytes 是 1 TB（Terabyte），不是 EB。從 TB 到 PB 再到 EB 共升兩級，每級乘 1000，故 1 EB = 10⁶ TB。",
+      "B": "錯誤。10¹⁵ bytes 是 1 PB（Petabyte）。EB 比 PB 大一級，1 EB = 1000 PB = 10¹⁸ bytes。",
+      "C": "正確。Exa 是十進位前綴 10¹⁸，故 1 Exabyte（EB）= 10¹⁸ bytes，即 1,000,000,000,000,000,000 bytes。",
+      "D": "錯誤。10²¹ bytes 是 1 ZB（Zettabyte）。ZB 比 EB 大一級，1 ZB = 1000 EB。"
     },
     "optionVerdicts": {
       "A": "不選。",
@@ -985,8 +985,16 @@
     },
     "sources": [
       {
-        "title": "110 年初等考試資料處理大意官方試題與答案",
+        "title": "110 年考選部官方試題（第 4 頁）",
         "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=110010&c=510&s=0701&q=1&t=Q"
+      },
+      {
+        "title": "110 年考選部官方標準答案",
+        "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=110010&c=510&s=0701&q=1&t=S"
+      },
+      {
+        "title": "Virginia Tech 容量單位十進位與二進位比較",
+        "url": "https://courses.cs.vt.edu/cs2506/Spring2020/notes/L01_Overview.pdf"
       }
     ]
   },
