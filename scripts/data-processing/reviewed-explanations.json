@@ -2508,5 +2508,42 @@
         "url": "https://www.rfc-editor.org/rfc/rfc9114"
       }
     ]
+  },
+  "110-3d-22": {
+    "summary": "本題是反向選擇題，問的是「不適合」作為物聯網無線連網技術的項目，而不是哪一種技術速度最快。\n\n一、物聯網（IoT，Internet of Things）是讓感測器、電表、農業設備等實體裝置透過網路交換資料。例如農田的土壤濕度感測器每隔一段時間回傳數值，不需要像手機看影片一樣持續傳送大量資料，但需要長時間使用電池、涵蓋較遠距離。因此低功耗廣域網路（LPWAN，Low-Power Wide-Area Network）特別適合這類應用，其特色是低耗電、廣覆蓋、低資料傳輸速率，適合少量且間歇性的資料。\n\n二、LoRa、NB-IoT、Sigfox 都是低功耗廣域無線技術。LoRa 是長距離無線調變技術，LoRaWAN 則是建立在 LoRa 上的網路通訊協定，通常使用免執照頻段，可自行架設閘道器。NB-IoT（Narrowband Internet of Things，窄頻物聯網）是 3GPP 制定的蜂巢式物聯網技術，通常使用電信業者的授權頻段與基地台，適合智慧電表、智慧水表等。Sigfox 使用超窄頻無線通訊，以極少量資料、低傳輸速率與低耗電為特色，適合定期回報狀態的感測器；雖然不適合影音串流，卻十分符合許多物聯網需求。\n\n三、IEEE 802.14 是早期有線電視纜線數據機（Cable Modem）相關的工作小組及標準制定計畫，目標是透過有線電視網路傳送資料，而非制定物聯網無線接取技術。IEEE 官網將該工作小組列為已解散。不要誤認成 IEEE 802.15.4，後者才是低速率無線個人區域網路的基礎技術，也是 Zigbee 等技術所採用的基礎。\n\n四、考試速記：IEEE 802.3 對應乙太網路；IEEE 802.11 對應無線區域網路（Wi-Fi）；IEEE 802.15.4 對應低速率無線個人區域網路；IEEE 802.14 對應早期纜線數據機計畫。並非所有物聯網都需要 LPWAN，Wi-Fi、Bluetooth Low Energy、Zigbee 也可用於適合的物聯網情境。\n\n因此 A、C、D 都是適合物聯網的無線技術，只有 B 不符合題意，答案選（B）IEEE 802.14。",
+    "options": {
+      "A": "不選。LoRa（Long Range）以低功耗、長距離無線傳輸為特色，適合農業感測、環境監測等少量資料應用。LoRa 是實體層調變技術，LoRaWAN 是其上層網路協定。雖不適合高頻寬影音，仍是適合物聯網的無線技術。",
+      "B": "應選。IEEE 802.14 是早期有線電視網路纜線數據機的標準制定計畫，並非物聯網無線傳輸技術，相關工作小組已解散。注意不要與 IEEE 802.15.4 混淆，後者才是低速率無線個人區域網路技術。題目問不適合者，所以選 B。",
+      "C": "不選。NB-IoT 是 3GPP 制定的窄頻蜂巢式物聯網技術，通常利用電信業者的授權頻段及基地台，具有低功耗、廣覆蓋等特色。智慧水表或電表只需要定期傳送讀數，因此很適合 NB-IoT。",
+      "D": "不選。Sigfox 是低功耗廣域無線通訊技術，採用超窄頻傳輸，適合少量、間歇性的感測資料，例如門窗開關狀態、設備告警及環境數值。傳輸速率低、訊息大小受限是它為節省電力所做的取捨，而非不適合物聯網的理由。它與 LoRa、NB-IoT 都屬於 LPWAN 技術；本題問不適合者，因此不能選 D。"
+    },
+    "optionVerdicts": {
+      "A": "不選。",
+      "B": "可以選。",
+      "C": "不選。",
+      "D": "不選。"
+    },
+    "sources": [
+      {
+        "title": "110 年考選部官方試題（第 3 頁）",
+        "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=110010&c=510&s=0701&q=1&t=Q"
+      },
+      {
+        "title": "110 年考選部官方標準答案",
+        "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=110010&c=510&s=0701&q=1&t=S"
+      },
+      {
+        "title": "IEEE 802 已解散工作小組（802.14 Cable Modem）",
+        "url": "https://www.ieee802.org/NADots.shtml"
+      },
+      {
+        "title": "IETF LPWAN 工作小組（Sigfox、LoRa、NB-IoT）",
+        "url": "https://datatracker.ietf.org/wg/lpwan/charter/"
+      },
+      {
+        "title": "Arduino LPWAN 基礎技術比較",
+        "url": "https://docs.arduino.cc/learn/communication/low-power-wide-area-networks-101/"
+      }
+    ]
   }
 }
