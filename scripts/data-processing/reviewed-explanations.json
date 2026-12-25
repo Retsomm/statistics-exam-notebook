@@ -2644,5 +2644,34 @@
         "url": "https://www.ngs.noaa.gov/RESEARCH/RSD/main/lidar/lidar.shtml"
       }
     ]
+  },
+  "110-3d-39": {
+    "summary": "本題問「何者錯誤」，因此要找出通訊協定與預設通訊埠配對不正確的選項，並記住正確配對：Telnet 的預設通訊埠為 TCP 23，而 TCP 80 是 HTTP 的預設通訊埠。\n\n一、什麼是通訊埠（Port）？IP 位址用來定位網路上的主機或網路介面，通訊埠則讓傳輸層識別不同的服務或通訊端點。可以把 IP 想成大樓地址，通訊埠想成不同服務的窗口。同一台伺服器可同時提供網頁、電子郵件及檔案傳輸服務。TCP 與 UDP 的通訊埠欄位各為 16 位元，數值範圍為 0 至 65535，其中 0 為保留值；0 至 1023 是系統通訊埠範圍。預設通訊埠是慣用的服務入口，並非不可更改。\n\n二、FTP（File Transfer Protocol，檔案傳輸協定）：TCP 21 用來建立控制連線，傳送登入、列出目錄及下載等指令；傳統主動模式通常使用伺服器 TCP 20 作為資料連線來源埠，被動模式則由伺服器提供另外的資料通訊埠。因此不能把 FTP 的所有資料傳輸都說成使用 21 或固定使用 20。選項 A 所說的預設埠 21 正確。\n\n三、SMTP（Simple Mail Transfer Protocol，簡易郵件傳輸協定）：TCP 25 主要用於郵件伺服器之間傳送郵件；使用者提交外寄郵件通常使用 TCP 587，隱含 TLS 的郵件提交可使用 TCP 465。接收或讀取信件則常用 POP3（110）或 IMAP（143）。因此 B 的 SMTP 25 正確。\n\n四、Telnet：用於遠端文字終端機登入及操作，預設 TCP 23，不是 80。一般 Telnet 不提供加密保護，因此現代遠端管理多使用具有加密保護的 SSH（TCP 22）。TCP 80 是 HTTP（超文字傳輸協定）的預設通訊埠，用於一般網頁通訊。所以 C 是唯一錯誤敘述。\n\n五、HTTPS：透過 TLS 保護 HTTP 通訊，預設通訊埠為 443，傳統 HTTPS 使用 TCP 443，HTTP/3 則可使用 UDP 443。選項 D 正確。HTTPS 保護傳輸，不代表網站本身一定可信。\n\n考前速記：FTP 控制 21、SSH 22、Telnet 23、SMTP 25、DNS 53（TCP 或 UDP）、HTTP 80、POP3 110、IMAP 143、HTTPS 443。記憶方式：21 傳檔、22 安全遠端、23 傳統遠端、25 寄信、80 網頁、443 安全網頁。題目問錯誤敘述，故選 C；正確改寫為「TELNET 的預設通訊埠是 23」。",
+    "options": {
+      "A": "不選，敘述正確。FTP 的預設控制連線使用 TCP 21；傳統主動模式的資料連線通常由伺服器 TCP 20 發起，被動模式使用另外協商的資料埠。21 是本題所問的 FTP 預設服務埠。",
+      "B": "不選，敘述正確。SMTP 使用 TCP 25 進行郵件伺服器間的傳送；用戶端提交郵件常使用 587，隱含 TLS 的提交可使用 465。不要與接收郵件的 POP3（110）及 IMAP（143）混淆。",
+      "C": "應選，敘述錯誤。Telnet 的正確預設通訊埠是 TCP 23，而不是 80；80 是 HTTP 的預設通訊埠。Telnet 用於遠端文字終端操作，一般不加密；SSH 則使用 TCP 22 並提供加密保護。正確改寫：TELNET 的預設通訊埠是 23。",
+      "D": "不選，敘述正確。HTTPS 的預設通訊埠為 443，傳統 HTTPS 使用 TCP，HTTP/3 使用 UDP 上的 QUIC。HTTP 的預設通訊埠才是 80。兩者的核心差異是 HTTPS 提供 TLS 安全保護。"
+    },
+    "optionVerdicts": {
+      "A": "不選。",
+      "B": "不選。",
+      "C": "可以選。",
+      "D": "不選。"
+    },
+    "sources": [
+      {
+        "title": "110 年考選部官方試題（第 4 頁）",
+        "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=110010&c=510&s=0701&q=1&t=Q"
+      },
+      {
+        "title": "110 年考選部官方標準答案",
+        "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=110010&c=510&s=0701&q=1&t=S"
+      },
+      {
+        "title": "IANA 通訊埠官方登錄表",
+        "url": "https://www.iana.org/assignments/service-names-port-numbers"
+      }
+    ]
   }
 }
