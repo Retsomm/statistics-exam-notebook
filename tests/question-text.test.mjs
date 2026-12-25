@@ -160,3 +160,18 @@ test('108-3d-1 renders both verified C functions with readable indentation witho
  const unrelated=prepareQuestionText({...original,id:'unreviewed-exponent'});
  assert.deepEqual(unrelated.options.map(o=>o.text),original.options.map(o=>reflowQuestionText(o.text)));
  });
+
+test('110-3d-44 restores the complete exponent and keeps the final plus one outside it',()=>{
+ const original=bank.questions.find(q=>q.id==='110-3d-44');
+ const snapshot=structuredClone(original),q=prepareQuestionText(original);
+ assert.deepEqual(q.options.map(o=>o.text),['-2ⁿ⁻¹','-2ⁿ⁻¹ + 1','-2ⁿ','-2ⁿ + 1']);
+ assert.deepEqual(q.accepted,['A']);
+ assert.deepEqual(original,snapshot);
+ assert.deepEqual(prepareQuestionText(q),q);
+ const unrelated=prepareQuestionText({...original,id:'unreviewed-complement'});
+ assert.deepEqual(unrelated.options.map(o=>o.text),original.options.map(o=>reflowQuestionText(o.text)));
+ const reviewed=JSON.parse(readFileSync(new URL('../scripts/data-processing/reviewed-explanations.json',import.meta.url)))['110-3d-44'];
+ const generated=JSON.parse(readFileSync(new URL('../data/explanations/110-3d.json',import.meta.url)))['110-3d-44'];
+ assert.deepEqual(generated,reviewed);
+ assert.match(reviewed.summary,/1000 = -8/);
+});
