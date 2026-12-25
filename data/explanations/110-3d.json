@@ -399,12 +399,12 @@
     ]
   },
   "110-3d-20": {
-    "summary": "HTTP 與 HTTPS 都可在 IPv4 或 IPv6 上運作；差別是 HTTPS 在 HTTP 外加入 TLS 安全保護。\n\n因此應選（D）HTTP 沒有加密，HTTPS 有加密。",
+    "summary": "本題考的是 HTTP、HTTPS、TCP、UDP 和 IP 的分工。先不要背答案，而是理解每種協定負責什麼工作。\n\n一、HTTP（Hypertext Transfer Protocol，超文字傳輸協定）是應用層協定，讓瀏覽器與伺服器交換網頁、表單及 API 資料。一般 HTTP 連線沒有內建的通訊加密，預設通訊埠為 80。例如在未加密的 HTTP 登入頁面送出帳號密碼，若傳輸遭攔截，內容可能直接被讀取。\n\n二、HTTPS（Hypertext Transfer Protocol Secure，安全超文字傳輸協定）透過 TLS 保護 HTTP 通訊，預設通訊埠為 443。TLS 提供機密性（避免他人讀取內容）、完整性（偵測傳輸內容遭竄改）及身分驗證（通常利用數位憑證確認伺服器身分）。早期使用 SSL，現代主要使用 TLS。HTTPS 不代表網站本身一定可信，詐騙網站也可能使用 HTTPS。\n\n三、不同層級的協定不能混為一談：IPv4 與 IPv6 屬於網路層，負責定址及路由；IPv4 位址為 32 位元，例如 192.168.1.1，IPv6 為 128 位元，例如 2001:db8::1。HTTP 和 HTTPS 都能搭配 IPv4 或 IPv6。TCP 與 UDP 屬於傳輸層，TCP 提供可靠且依序交付的位元組串流，支援重傳；UDP 本身不保證交付、順序或重傳。TCP 的可靠性不等於加密。\n\n四、傳統 HTTP/1.1 與 HTTP/2 通常使用 TCP；傳統 HTTPS 則在 TCP 上使用 TLS。可由上至下理解：HTTP → TCP → IP；HTTPS → TLS → TCP → IP。兩者的主要差別是安全保護，而非 TCP 或 UDP，也不是 IPv4 或 IPv6。\n\n五、延伸觀念：HTTP/3 使用 QUIC，QUIC 建立於 UDP 上並整合 TLS 1.3。RFC 9114 於 2022 年正式發布，晚於本題的考試年度。因此不要背成 HTTP 永遠使用 TCP 或 HTTPS 永遠使用 TCP；HTTP/3 也不代表 HTTPS 專用 UDP。\n\n考前速記：HTTP 負責網頁通訊；HTTPS 負責安全網頁通訊；TLS 負責通訊安全；TCP、UDP 負責傳輸；IP 負責定址與路由。HTTP 預設 80，HTTPS 預設 443。因此應選（D）HTTP 沒有加密，HTTPS 有加密。",
     "options": {
-      "A": "HTTP 使用 IPv4，HTTPS 使用 IPv6：HTTP 與 HTTPS 都可在 IPv4 或 IPv6 上運作；差別是 HTTPS 在 HTTP 外加入 TLS 安全保護。",
-      "B": "HTTP 使用 UDP，HTTPS 使用 TCP：TCP 會建立連線、確認資料是否到達並處理重傳，適合需要可靠傳輸的情境。",
-      "C": "HTTP 使用 TCP，HTTPS 使用 UDP：TCP 會建立連線、確認資料是否到達並處理重傳，適合需要可靠傳輸的情境。",
-      "D": "HTTP 沒有加密，HTTPS 有加密：HTTP 與 HTTPS 都可在 IPv4 或 IPv6 上運作；差別是 HTTPS 在 HTTP 外加入 TLS 安全保護。"
+      "A": "錯誤。IPv4 和 IPv6 是網路層的定址協定，不是網頁加密協定。HTTP 搭配 IPv4、HTTP 搭配 IPv6、HTTPS 搭配 IPv4、HTTPS 搭配 IPv6 四種組合均可成立。IPv6 不等於 HTTPS，使用 IPv6 也不代表網頁內容一定加密。",
+      "B": "錯誤。傳統 HTTP/1.1、HTTP/2 與對應的 HTTPS 通常都使用 TCP。UDP 本身不保證資料可靠到達，但這不是 HTTP 與 HTTPS 的區別。TCP 負責可靠傳輸，TLS 才負責通訊安全。",
+      "C": "錯誤。傳統 HTTPS 同樣使用 TCP，並非只能使用 UDP。現代 HTTP/3 雖透過 UDP 上的 QUIC 傳輸，並整合 TLS 1.3，但不能據此將 HTTP 與 HTTPS 分別固定為 TCP 和 UDP。",
+      "D": "正確。一般 HTTP 本身沒有通訊加密保護；HTTPS 透過 TLS 提供加密、完整性及伺服器身分驗證。舉例而言，同樣是傳送登入密碼，HTTPS 可以避免旁觀者直接讀取受到加密保護的內容。這才是兩者的核心差異。"
     },
     "optionVerdicts": {
       "A": "不選。",
@@ -416,6 +416,14 @@
       {
         "title": "110 年初等考試資料處理大意官方試題與答案",
         "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=110010&c=510&s=0701&q=1&t=Q"
+      },
+      {
+        "title": "110 年考選部官方標準答案",
+        "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=110010&c=510&s=0701&q=1&t=S"
+      },
+      {
+        "title": "HTTP/3 技術規範 RFC 9114",
+        "url": "https://www.rfc-editor.org/rfc/rfc9114"
       }
     ]
   },
