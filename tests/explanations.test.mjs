@@ -5,6 +5,11 @@ const bank=JSON.parse(readFileSync(new URL('../data/bank.json',import.meta.url))
 test('statistics and data-processing questions have hidden-dialog explanation payloads',()=>{for(const exam of bank.exams.filter(exam=>exam.subjectIndex>1)){const entries=JSON.parse(readFileSync(new URL(`../data/explanations/${exam.id}.json`,import.meta.url)));const questions=bank.questions.filter(q=>q.examId===exam.id);assert.equal(Object.keys(entries).length,questions.length);for(const q of questions){const e=entries[q.id];assert.ok(exam.authoredReviewRequired?e.summary.length>40:e.summary.includes('\n\n'));assert.deepEqual(Object.keys(e.options).sort(),['A','B','C','D']);assert.deepEqual(Object.keys(e.optionVerdicts).sort(),['A','B','C','D']);assert.ok(e.sources.length);}}});
 
 
+// A topic introduction is not a template by itself. Reject known generic
+// placeholders and answer-only summaries, while preserving concrete teaching.
+const genericSummaryPattern=/先辨認題目問的是定義、計算或推論|這題其實在問：|學習重點：|判斷方式：|把題目給的條件逐一對回定義|看起來可能有關|少了題幹的關鍵條件|只要「看起來相關」|題目所問的正確項目是|依題目給定的數值與運算規則逐步計算/;
+const isGenericTopicOnly=summary=>/^本題考的是[^。！？\n]+[。！？]?\s*(?:因此|所以)(?:應|可)?選[^。！？\n]+[。！？]?\s*$/.test(summary.trim());
+
 test('every professional-subject explanation is written for its own question and answer',()=>{
  for(const exam of bank.exams.filter(exam=>exam.subjectIndex>1)){
   const entries=JSON.parse(readFileSync(new URL(`../data/explanations/${exam.id}.json`,import.meta.url)));
@@ -14,10 +19,10 @@ test('every professional-subject explanation is written for its own question and
    const entry=entries[question.id],correct=question.options.find(option=>question.accepted.includes(option.letter));
    const announcedAnswer=exam.subjectIndex===3?correct.text.replace(/\s+/g,' ').trim():correct.text.normalize('NFKC').replace(/\s+/g,' ').trim();
    if(!exam.authoredReviewRequired)assert.ok((exam.subjectIndex===2 && (question.allCredit ? entry.summary.includes('一律給分') : entry.summary.includes(`官方計分選項為（${question.accepted.join('、')}）`))) || (exam.subjectIndex===3?entry.summary:entry.summary.normalize('NFKC').replace(/\s+/g,' ').trim()).includes(announcedAnswer),`${question.id} must explain its announced answer`);
-   assert.doesNotMatch(entry.summary,/先辨認題目問的是定義、計算或推論/);
-   assert.doesNotMatch(entry.summary,/這題其實在問：|學習重點：|判斷方式：/);
-   assert.doesNotMatch(entry.summary,/把題目給的條件逐一對回定義|看起來可能有關|少了題幹的關鍵條件|只要「看起來相關」/);
-   assert.doesNotMatch(entry.summary,/本題考的是/);
+   assert.doesNotMatch(entry.summary,/先辨認題目問的是定義、計算或推論/,`${question.id} contains generic explanation text`);
+   assert.doesNotMatch(entry.summary,/這題其實在問：|學習重點：|判斷方式：/,`${question.id} contains generic explanation text`);
+   assert.doesNotMatch(entry.summary,/把題目給的條件逐一對回定義|看起來可能有關|少了題幹的關鍵條件|只要「看起來相關」/,`${question.id} contains generic explanation text`);
+   assert.equal(isGenericTopicOnly(entry.summary),false,`${question.id} summary must explain the topic instead of merely naming it and announcing the answer`);
    const distinctChoices=exam.subjectIndex===3?new Set(question.options.map(option=>option.text.normalize('NFKC').replace(/\s+/g,' ').trim())).size:4;
    assert.equal(new Set(Object.values(entry.options)).size,distinctChoices,`${question.id} option explanations must follow the distinct choices`);
   }
@@ -285,3 +290,12 @@ test('reviewed Java and array questions explain their actual mechanisms',()=>{
  assert.match(all['111-3d-33'].options.C,/javac.*位元組碼.*JVM/s);
  assert.match(all['111-3d-34'].summary,/32－14＝18.*36÷18＝2.*47－14＝33.*2114/s);
 });
+
+ test('topic introductions are permitted while answer-only templates remain rejected',()=>{
+ const detailed='本題考的是遞迴（Recursion）。整數除法 n / 10 移除個位數，n % 10 取得個位數。func(13) = (1 + 3) % 10 = 4，因此應選（B）4。';
+ assert.equal(isGenericTopicOnly(detailed),false);
+ assert.equal(isGenericTopicOnly('本題考的是遞迴。因此應選（B）4。'),true);
+ assert.match('依題目給定的數值與運算規則逐步計算，結果是 4。',genericSummaryPattern);
+ assert.match('題目所問的正確項目是 4。',genericSummaryPattern);
+ assert.doesNotMatch(detailed,genericSummaryPattern);
+ });
