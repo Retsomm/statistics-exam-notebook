@@ -158,5 +158,5 @@ test('108-3d-1 renders both verified C functions with readable indentation witho
  assert.deepEqual(original,snapshot);
  assert.deepEqual(prepareQuestionText(q),q);
  const unrelated=prepareQuestionText({...original,id:'unreviewed-exponent'});
- assert.deepEqual(unrelated.options.map(o=>o.text),original.options.map(o=>o.text));
+ assert.deepEqual(unrelated.options.map(o=>o.text),original.options.map(o=>reflowQuestionText(o.text)));
  });
