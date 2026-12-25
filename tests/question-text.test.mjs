@@ -148,3 +148,15 @@ test('108-3d-1 renders both verified C functions with readable indentation witho
  assert.deepEqual(generated,reviewed);
  assert.match(reviewed.summary,/\(9 \+ 7\) % 10 = 6/);
 });
+
+ test('110-3d-43 restores Exabyte option superscripts without changing grading or unrelated questions',()=>{
+ const original=bank.questions.find(q=>q.id==='110-3d-43');
+ const snapshot=structuredClone(original);
+ const q=prepareQuestionText(original);
+ assert.deepEqual(q.options.map(o=>o.text),['10¹² byte','10¹⁵ byte','10¹⁸ byte','10²¹ byte']);
+ assert.deepEqual(q.accepted,['C']);
+ assert.deepEqual(original,snapshot);
+ assert.deepEqual(prepareQuestionText(q),q);
+ const unrelated=prepareQuestionText({...original,id:'unreviewed-exponent'});
+ assert.deepEqual(unrelated.options.map(o=>o.text),original.options.map(o=>o.text));
+ });
