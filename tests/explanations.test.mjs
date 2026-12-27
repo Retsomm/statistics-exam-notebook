@@ -299,3 +299,15 @@ test('reviewed Java and array questions explain their actual mechanisms',()=>{
  assert.match('題目所問的正確項目是 4。',genericSummaryPattern);
  assert.doesNotMatch(detailed,genericSummaryPattern);
  });
+
+test('109-3d-6 explains IEEE 754 field order and each option',()=>{
+ const id='109-3d-6', reviewed=JSON.parse(readFileSync(new URL('../scripts/data-processing/reviewed-explanations.json',import.meta.url)))[id];
+ assert.deepEqual(buildDataProcessingExplanations(bank).get('109-3d')[id],reviewed);
+ assert.deepEqual(JSON.parse(readFileSync(new URL('../public/explanations/109-3d.json',import.meta.url)))[id],reviewed);
+ assert.match(reviewed.options.A,/符號、偏移指數、尾數/);
+ assert.match(reviewed.options.B,/0 次方.*1 次方/s);
+ assert.match(reviewed.options.C,/前導 1.*非正規數/s);
+ assert.match(reviewed.options.D,/127.*1023/s);
+ assert.match(reviewed.summary,/1100 0000 1100 1000 0000 0000 0000 0000/);
+ assert.equal(reviewed.optionVerdicts.A,'可以選。');
+});
