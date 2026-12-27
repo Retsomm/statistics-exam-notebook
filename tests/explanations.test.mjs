@@ -322,3 +322,14 @@ test('109-3d-9 distinguishes network addressing layers and explains every option
  assert.match(reviewed.options.D,/SMTP.*應用層/s);
  assert.equal(reviewed.optionVerdicts.A,'可以選。');
 });
+
+test('109-3d-15 distinguishes partial and transitive dependencies and BCNF',()=>{
+ const id='109-3d-15',reviewed=JSON.parse(readFileSync(new URL('../scripts/data-processing/reviewed-explanations.json',import.meta.url)))[id];
+ assert.deepEqual(buildDataProcessingExplanations(bank).get('109-3d')[id],reviewed);
+ assert.deepEqual(JSON.parse(readFileSync(new URL('../public/explanations/109-3d.json',import.meta.url)))[id],reviewed);
+ assert.match(reviewed.options.A,/原子性/);
+ assert.match(reviewed.options.B,/部分相依.*遞移相依/s);
+ assert.match(reviewed.options.C,/候選鍵.*不是超鍵/s);
+ assert.match(reviewed.options.D,/不是刪除所有函數相依/);
+ assert.equal(reviewed.optionVerdicts.B,'可以選。');
+});
