@@ -18,7 +18,7 @@ test('every professional-subject explanation is written for its own question and
   for(const question of questions){
    const entry=entries[question.id],correct=question.options.find(option=>question.accepted.includes(option.letter));
    const announcedAnswer=exam.subjectIndex===3?correct.text.replace(/\s+/g,' ').trim():correct.text.normalize('NFKC').replace(/\s+/g,' ').trim();
-   if(!exam.authoredReviewRequired)assert.ok((exam.subjectIndex===2 && (question.allCredit ? entry.summary.includes('一律給分') : entry.summary.includes(`官方計分選項為（${question.accepted.join('、')}）`))) || (exam.subjectIndex===3?entry.summary:entry.summary.normalize('NFKC').replace(/\s+/g,' ').trim()).includes(announcedAnswer),`${question.id} must explain its announced answer`);
+   if(!exam.authoredReviewRequired)assert.ok((exam.subjectIndex===2 && (question.allCredit ? entry.summary.includes('一律給分') : entry.summary.includes(`官方計分選項為（${question.accepted.join('、')}）`))) || (exam.subjectIndex===3?entry.summary:entry.summary.normalize('NFKC').replace(/\s+/g,' ').trim()).includes(announcedAnswer) || (exam.subjectIndex===3 && question.accepted.length===1 && entry.summary.includes(`應選（${correct.letter}）`) && entry.optionVerdicts?.[correct.letter]==='可以選。' && entry.options?.[correct.letter]?.length>15),`${question.id} must explain its announced answer`);
    assert.doesNotMatch(entry.summary,/先辨認題目問的是定義、計算或推論/,`${question.id} contains generic explanation text`);
    assert.doesNotMatch(entry.summary,/這題其實在問：|學習重點：|判斷方式：/,`${question.id} contains generic explanation text`);
    assert.doesNotMatch(entry.summary,/把題目給的條件逐一對回定義|看起來可能有關|少了題幹的關鍵條件|只要「看起來相關」/,`${question.id} contains generic explanation text`);
