@@ -311,3 +311,14 @@ test('109-3d-6 explains IEEE 754 field order and each option',()=>{
  assert.match(reviewed.summary,/1100 0000 1100 1000 0000 0000 0000 0000/);
  assert.equal(reviewed.optionVerdicts.A,'可以選。');
 });
+
+test('109-3d-9 distinguishes network addressing layers and explains every option',()=>{
+ const id='109-3d-9',reviewed=JSON.parse(readFileSync(new URL('../scripts/data-processing/reviewed-explanations.json',import.meta.url)))[id];
+ assert.deepEqual(buildDataProcessingExplanations(bank).get('109-3d')[id],reviewed);
+ assert.deepEqual(JSON.parse(readFileSync(new URL('../public/explanations/109-3d.json',import.meta.url)))[id],reviewed);
+ assert.match(reviewed.options.A,/資料連結層.*實體層.*訊號/s);
+ assert.match(reviewed.options.B,/網路層.*路由器/s);
+ assert.match(reviewed.options.C,/傳輸層.*連接埠/s);
+ assert.match(reviewed.options.D,/SMTP.*應用層/s);
+ assert.equal(reviewed.optionVerdicts.A,'可以選。');
+});
