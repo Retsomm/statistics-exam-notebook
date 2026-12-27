@@ -333,3 +333,14 @@ test('109-3d-15 distinguishes partial and transitive dependencies and BCNF',()=>
  assert.match(reviewed.options.D,/不是刪除所有函數相依/);
  assert.equal(reviewed.optionVerdicts.B,'可以選。');
 });
+
+test('109-3d-20 explains insertion sort best and worst cases and hybrid sorting',()=>{
+ const id='109-3d-20',reviewed=JSON.parse(readFileSync(new URL('../scripts/data-processing/reviewed-explanations.json',import.meta.url)))[id];
+ assert.deepEqual(buildDataProcessingExplanations(bank).get('109-3d')[id],reviewed);
+ assert.deepEqual(JSON.parse(readFileSync(new URL('../public/explanations/109-3d.json',import.meta.url)))[id],reviewed);
+ assert.match(reviewed.options.A,/n\(n−1\)\/2.*O\(n²\)/s);
+ assert.match(reviewed.options.B,/n−1.*O\(n\)/s);
+ assert.match(reviewed.options.C,/逆序對.*Θ\(n\+I\)/s);
+ assert.match(reviewed.options.D,/子陣列.*插入排序/s);
+ assert.equal(reviewed.optionVerdicts.A,'可以選。');
+});
