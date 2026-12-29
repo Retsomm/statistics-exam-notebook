@@ -2331,7 +2331,7 @@
     ]
   },
   "111-3d-10": {
-    "summary": "PB 是 petabyte，採十進位 SI 前綴時，peta 代表 10 的 15 次方，因此 1 PB＝10¹⁵ bytes。\n\n二進位的 2⁵⁰ bytes 應使用 PiB。題目中的數字右上方是次方，答案是（D）1015。",
+    "summary": "PB 是 petabyte，採十進位 SI 前綴時，peta 代表 10 的 15 次方，因此 1 PB＝10¹⁵ bytes。\n\n二進位的 2⁵⁰ bytes 應使用 PiB。題目中的數字右上方是次方，答案是（D）10¹⁵。",
     "options": {
       "A": "10⁶ bytes 對應 1 MB 的十進位數量級，距離 10¹⁵ bytes 還差九個數量級。",
       "B": "10⁹ bytes 對應 1 GB，PB 比 GB 大六個十進位數量級。",
