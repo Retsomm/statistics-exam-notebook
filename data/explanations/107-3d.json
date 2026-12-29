@@ -50,23 +50,31 @@
     ]
   },
   "107-3d-3": {
-    "summary": "依題目給定的數值與運算規則逐步計算，結果是「1 nanosecond (ns) = 10-6 second」。\n\n因此應選（B）1 nanosecond (ns) = 10-6 second。",
+    "summary": "這題考的是時間單位的 SI 前綴。先記住：毫（milli）是 10⁻³、微（micro）是 10⁻⁶、奈（nano）是 10⁻⁹、皮（pico）是 10⁻¹²、飛（femto）是 10⁻¹⁵。題目問「何者錯誤」，逐一比對單位名稱與次方即可。\n\nA 正確：1 millisecond（毫秒，ms）= 10⁻³ second，也就是 0.001 秒。\nB 錯誤：1 nanosecond（奈秒，ns）應為 10⁻⁹ second，不是 10⁻⁶ second。10⁻⁶ second 是 1 microsecond（微秒，μs）。因此本題答案為 B。\nC 正確：1 picosecond（皮秒，ps）= 10⁻¹² second。\nD 正確：1 femtosecond（飛秒，fs）= 10⁻¹⁵ second。\n\n記憶順序：毫 10⁻³、微 10⁻⁶、奈 10⁻⁹、皮 10⁻¹²、飛 10⁻¹⁵。每往右一個單位，時間縮小為前一個的千分之一（次方再減 3）。",
     "options": {
-      "A": "1 millisecond (ms) = 10-3 second：依照上方的計算或判斷，正確結果是「1 nanosecond (ns) = 10-6 second」；「1 millisecond (ms) = 10-3 second」與實際結果不符。",
-      "B": "1 nanosecond (ns) = 10-6 second：依題目給定的數值與運算規則逐步計算，結果是「1 nanosecond (ns) = 10-6 second」。",
-      "C": "1 picosecond (ps) = 10-12 second：依照上方的計算或判斷，正確結果是「1 nanosecond (ns) = 10-6 second」；「1 picosecond (ps) = 10-12 second」與實際結果不符。",
-      "D": "1 femtosecond (fs) = 10-15 second：依照上方的計算或判斷，正確結果是「1 nanosecond (ns) = 10-6 second」；「1 femtosecond (fs) = 10-15 second」與實際結果不符。"
+      "A": "正確。milli（毫）代表 10⁻³，所以 1 millisecond = 10⁻³ second = 0.001 秒。這個選項的單位與次方相符。",
+      "B": "錯誤，應選此項。nano（奈）代表 10⁻⁹，所以 1 nanosecond = 10⁻⁹ second。選項寫成 10⁻⁶；10⁻⁶ 是 micro（微），對應 microsecond（μs，微秒），不是 nanosecond（ns，奈秒）。",
+      "C": "正確。pico（皮）代表 10⁻¹²，所以 1 picosecond = 10⁻¹² second。單位與次方相符。",
+      "D": "正確。femto（飛）代表 10⁻¹⁵，所以 1 femtosecond = 10⁻¹⁵ second。單位與次方相符。"
     },
     "optionVerdicts": {
-      "A": "不選。",
-      "B": "可以選。",
-      "C": "不選。",
-      "D": "不選。"
+      "A": "正確，不選。",
+      "B": "錯誤，應選。奈秒是 10⁻⁹ 秒；10⁻⁶ 秒是微秒。",
+      "C": "正確，不選。",
+      "D": "正確，不選。"
     },
     "sources": [
       {
-        "title": "107 年初等考試資料處理大意官方試題與答案",
+        "title": "107 年初等考試資料處理大意官方原始試題",
         "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=107010&c=508&s=0701&q=1&t=Q"
+      },
+      {
+        "title": "107 年初等考試資料處理大意官方標準答案",
+        "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=107010&c=508&s=0701&q=1&t=S"
+      },
+      {
+        "title": "考選部 107 年初等考試資料處理大意更正答案",
+        "url": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?code=107010&c=508&s=0701&q=1&t=M"
       }
     ]
   },
