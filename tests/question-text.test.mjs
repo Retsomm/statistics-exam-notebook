@@ -175,3 +175,22 @@ test('110-3d-44 restores the complete exponent and keeps the final plus one outs
  assert.deepEqual(generated,reviewed);
  assert.match(reviewed.summary,/1000 = -8/);
 });
+
+
+test('110-3d-30 restores every time-complexity exponent without changing grading',()=>{
+ const original=bank.questions.find(q=>q.id==='110-3d-30');
+ const snapshot=structuredClone(original),q=prepareQuestionText(original);
+ assert.deepEqual(q.options.map(o=>o.text),['(log N)⁴','N(log N)³','N²(log N)²','N³ log N']);
+ assert.deepEqual(q.accepted,original.accepted);
+ assert.deepEqual(original,snapshot);
+ assert.deepEqual(prepareQuestionText(q),q);
+});
+
+test('111-3d-10 restores all Petabyte powers in the question choices',()=>{
+ const original=bank.questions.find(q=>q.id==='111-3d-10');
+ const snapshot=structuredClone(original),q=prepareQuestionText(original);
+ assert.deepEqual(q.options.map(o=>o.text),['10⁶','10⁹','10¹²','10¹⁵']);
+ assert.deepEqual(q.accepted,original.accepted);
+ assert.deepEqual(original,snapshot);
+ assert.deepEqual(prepareQuestionText(q),q);
+});
