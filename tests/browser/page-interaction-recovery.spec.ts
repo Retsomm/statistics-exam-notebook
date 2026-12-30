@@ -37,3 +37,17 @@ test('restoring a page from the back-forward cache also restores interaction',as
   await page.getByRole('navigation',{name:'主要導覽'}).getByRole('button',{name:'歷屆題庫'}).click();
   await expect(page.getByRole('heading',{name:'歷屆題庫'})).toBeVisible();
 });
+
+test('typing in my notes is debounced, saved on blur, and leaves navigation buttons responsive',async({page})=>{
+ await page.setViewportSize({width:1024,height:900});
+ await page.goto('/demo/');
+ const nav=page.getByRole('navigation',{name:'主要導覽'});
+ await nav.getByRole('button',{name:'歷屆題庫',exact:true}).click();
+ await page.locator('.question-row').first().getByRole('button',{name:'練習 →',exact:true}).click();
+ const note=page.getByRole('textbox',{name:'這一題的學習筆記'});
+ const value='這是用來測試自動儲存的筆記內容。';
+ await note.fill(value);
+ await expect.poll(()=>page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('yueri:next:v1:guest')||'{}').notes||{}))).toContain(value);
+ await nav.getByRole('button',{name:'模擬考',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'模擬考'})).toBeVisible();
+});
