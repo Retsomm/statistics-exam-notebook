@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './site-themes.css';
 import {brand} from '@/lib/brand.mjs';
+import PageInteractionRecovery from '@/components/page-interaction-recovery';
 export const metadata: Metadata = {
   title: `${brand.name}｜初等統計練習`,
   description: brand.description,
@@ -19,6 +20,6 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: brand.themeColor };
 const RootLayout = ({ children }: Readonly<{children: React.ReactNode}>) => (
-  <html lang="zh-Hant" data-app-version={process.env.NEXT_PUBLIC_APP_VERSION}><body>{children}</body></html>
+  <html lang="zh-Hant" data-app-version={process.env.NEXT_PUBLIC_APP_VERSION}><body><PageInteractionRecovery/>{children}</body></html>
 );
 export default RootLayout;
