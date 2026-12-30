@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const bank=JSON.parse(readFileSync(new URL('../data/bank.json',import.meta.url)));
+import {prepareQuestionText} from '../lib/question-text.mjs';
 test('statistics and data-processing questions have hidden-dialog explanation payloads',()=>{for(const exam of bank.exams.filter(exam=>exam.subjectIndex>1)){const entries=JSON.parse(readFileSync(new URL(`../data/explanations/${exam.id}.json`,import.meta.url)));const questions=bank.questions.filter(q=>q.examId===exam.id);assert.equal(Object.keys(entries).length,questions.length);for(const q of questions){const e=entries[q.id];assert.ok(exam.authoredReviewRequired?e.summary.length>40:e.summary.includes('\n\n'));assert.deepEqual(Object.keys(e.options).sort(),['A','B','C','D']);assert.deepEqual(Object.keys(e.optionVerdicts).sort(),['A','B','C','D']);assert.ok(e.sources.length);}}});
 
 
@@ -16,7 +17,7 @@ test('every professional-subject explanation is written for its own question and
   const questions=bank.questions.filter(question=>question.examId===exam.id);
   assert.equal(new Set(questions.map(question=>entries[question.id].summary)).size,questions.length,`${exam.id} summaries must not reuse a template`);
   for(const question of questions){
-   const entry=entries[question.id],correct=question.options.find(option=>question.accepted.includes(option.letter));
+   const entry=entries[question.id],displayQuestion=prepareQuestionText(question),correct=displayQuestion.options.find(option=>question.accepted.includes(option.letter));
    const announcedAnswer=exam.subjectIndex===3?correct.text.replace(/\s+/g,' ').trim():correct.text.normalize('NFKC').replace(/\s+/g,' ').trim();
    if(!exam.authoredReviewRequired)assert.ok((exam.subjectIndex===2 && (question.allCredit ? entry.summary.includes('一律給分') : entry.summary.includes(`官方計分選項為（${question.accepted.join('、')}）`))) || (exam.subjectIndex===3?entry.summary:entry.summary.normalize('NFKC').replace(/\s+/g,' ').trim()).includes(announcedAnswer) || (exam.subjectIndex===3 && question.accepted.length===1 && entry.summary.includes(`應選（${correct.letter}）`) && entry.optionVerdicts?.[correct.letter]==='可以選。' && entry.options?.[correct.letter]?.length>15),`${question.id} must explain its announced answer`);
    assert.doesNotMatch(entry.summary,/先辨認題目問的是定義、計算或推論/,`${question.id} contains generic explanation text`);
