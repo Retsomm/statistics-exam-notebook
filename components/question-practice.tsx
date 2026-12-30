@@ -1,5 +1,5 @@
 'use client';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Question,StudySession,StudyState,Exam } from '@/lib/types';
 import Icon from './icons';
 import {QuestionBookmarkButton,ReportQuestionButton,ProgressBar} from './study-ui';
@@ -12,7 +12,38 @@ import {questionFigures} from '@/lib/question-figures.mjs';
 export type QuestionPracticeProps = {mockReview?:boolean;examMode?:boolean;question:Question;exam:Exam;session:StudySession;study:StudyState;onChoice:(letter:string)=>void;onSubmit:()=>void;onMove:(index:number)=>void;onFinish:()=>void;onStar:()=>void;onViewExplanation:()=>void;onReport:()=>void;onNote:(value:string)=>void};
 const QuestionPractice = ({mockReview=false,examMode=false,question:q,exam,session:s,study,onChoice,onSubmit,onMove,onFinish,onStar,onViewExplanation,onReport,onNote}:QuestionPracticeProps) => {
   const [fontSize,setFontSize]=useState(20);
+  const [noteDraft,setNoteDraft]=useState(()=>study.notes[q.id]||'');
+  const noteDraftRef=useRef(noteDraft);
+  const savedNoteRef=useRef(study.notes[q.id]||'');
+  const noteCallbackRef=useRef(onNote);
+  const noteTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null);
   const questionCard=useRef<HTMLElement>(null);
+  noteDraftRef.current=noteDraft;
+  noteCallbackRef.current=onNote;
+  const saveNote=(value:string)=>{
+    if(value===savedNoteRef.current)return;
+    savedNoteRef.current=value;
+    noteCallbackRef.current(value);
+  };
+  useEffect(()=>{
+    if(noteTimerRef.current)clearTimeout(noteTimerRef.current);
+    noteTimerRef.current=setTimeout(()=>{
+      noteTimerRef.current=null;
+      saveNote(noteDraft);
+    },500);
+    return()=>{
+      if(noteTimerRef.current)clearTimeout(noteTimerRef.current);
+      noteTimerRef.current=null;
+    };
+  },[noteDraft]);
+  useEffect(()=>()=> {
+    if(noteTimerRef.current)clearTimeout(noteTimerRef.current);
+    noteTimerRef.current=null;
+    if(noteDraftRef.current!==savedNoteRef.current){
+      savedNoteRef.current=noteDraftRef.current;
+      noteCallbackRef.current(noteDraftRef.current);
+    }
+  },[]);
 
   useLayoutEffect(()=>{
     if(examMode||mockReview)questionCard.current?.scrollIntoView({block:'start',behavior:'instant'});
@@ -33,6 +64,6 @@ const QuestionPractice = ({mockReview=false,examMode=false,question:q,exam,sessi
       {checked&&<div className="explanation-launch"><button className="btn" onClick={onViewExplanation} aria-haspopup="dialog">查看解析</button><small>點開白話詳解與逐選項說明</small></div>}
       <div className="question-actions"><button className="btn" disabled={s.index===0} onClick={()=>onMove(s.index-1)}>← 上一題</button><small>本回合 {s.index+1} / {s.ids.length}</small>{checked?<button className="btn primary" onClick={s.index===s.ids.length-1?onFinish:()=>onMove(s.index+1)}>{s.index===s.ids.length-1?'查看結果':'下一題 →'}</button>:<button className="btn primary" onClick={onSubmit} disabled={!selected.length}>{examMode?'保存並下一題':'確認答案'}</button>}</div>
       {!checked&&s.index<s.ids.length-1&&<button className="link skip" onClick={()=>onMove(s.index+1)}>先跳過這題 →</button>}
-    </div></section><aside className="practice-aside"><div className="aside-card"><h3>我的筆記</h3><textarea className="notes" value={study.notes[q.id]||''} onChange={e=>onNote(e.target.value)} maxLength={10000} placeholder="寫下記憶線索、觀念或單字…" aria-label="這一題的學習筆記"/><p className="note-state">自動保存；同步狀態請見頁面上方</p></div><div className="aside-card"><h3>本回合進度 {answered} / {s.ids.length}</h3><ProgressBar value={answered} total={s.ids.length} label="本回合作答進度"/><details className="question-navigation" open><summary>選擇題號</summary><div className="palette">{s.ids.map((id,i)=><button key={id} className={`${i===s.index?'current':''} ${examMode?(s.choices[id]?.length?'done':''):Object.hasOwn(s.checked,id)?s.checked[id]?'done':'error':''}`} onClick={()=>onMove(i)} aria-label={`跳到本回合第 ${i+1} 題`}>{i+1}</button>)}</div></details></div></aside></div></>;
+    </div></section><aside className="practice-aside"><div className="aside-card"><h3>我的筆記</h3><textarea className="notes" value={noteDraft} onChange={e=>setNoteDraft(e.target.value)} onBlur={()=>saveNote(noteDraftRef.current)} maxLength={10000} placeholder="寫下記憶線索、觀念或單字…" aria-label="這一題的學習筆記"/><p className="note-state">自動保存；同步狀態請見頁面上方</p></div><div className="aside-card"><h3>本回合進度 {answered} / {s.ids.length}</h3><ProgressBar value={answered} total={s.ids.length} label="本回合作答進度"/><details className="question-navigation" open><summary>選擇題號</summary><div className="palette">{s.ids.map((id,i)=><button key={id} className={`${i===s.index?'current':''} ${examMode?(s.choices[id]?.length?'done':''):Object.hasOwn(s.checked,id)?s.checked[id]?'done':'error':''}`} onClick={()=>onMove(i)} aria-label={`跳到本回合第 ${i+1} 題`}>{i+1}</button>)}</div></details></div></aside></div></>;
 };
 export default QuestionPractice;
