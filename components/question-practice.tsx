@@ -29,7 +29,10 @@ const QuestionPractice = ({mockReview=false,examMode=false,question:q,exam,sessi
     if(noteTimerRef.current)clearTimeout(noteTimerRef.current);
     noteTimerRef.current=setTimeout(()=>{
       noteTimerRef.current=null;
-      saveNote(noteDraft);
+      if(noteDraft!==savedNoteRef.current){
+        savedNoteRef.current=noteDraft;
+        noteCallbackRef.current(noteDraft);
+      }
     },500);
     return()=>{
       if(noteTimerRef.current)clearTimeout(noteTimerRef.current);
